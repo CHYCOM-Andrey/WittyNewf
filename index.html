@@ -994,14 +994,27 @@ function initSpeechListening() {
         if (/[а-яіїєґ]/i.test(sampleWord)) initialLang = 'uk-UA';
     }
 
-    if (!recEngine) {
+
+     if (!recEngine) {
         recEngine = new SR();
         recEngine.lang = initialLang;
         recEngine.continuous = true;
         recEngine.interimResults = true;
         recEngine.maxAlternatives = 5;
 
+        recEngine.onstart = function() {
+            const sp = document.querySelector('#spectrum-panel .spec-title');
+            if (sp) sp.innerText = "🎤 Мікрофон АКТИВНИЙ (" + recEngine.lang + ")";
+        };
+
         recEngine.onresult = function(event) {
+            let rawHeard = "";
+            for (let r = event.resultIndex; r < event.results.length; r++) {
+                rawHeard += event.results[r][0].transcript + " ";
+            }
+            const sp = document.querySelector('#spectrum-panel .spec-title');
+            if (sp) sp.innerText = "👂 Почуто (" + recEngine.lang + "): " + rawHeard.trim();
+
             if (!isListeningWindowOpen || window.isStreamStopped || isWaitingAfterError) return;
             
             let cleanTarget = normalizeBilingualText(currentExpectedWord);
@@ -1050,6 +1063,16 @@ function initSpeechListening() {
                 handleSuccessWord();
             }
         };
+
+        recEngine.onerror = function(e) {
+            const sp = document.querySelector('#spectrum-panel .spec-title');
+            if (sp) sp.innerText = "⚠️ Помилка мікрофона: " + (e ? e.error : "невідома");
+        };
+
+
+
+
+
 
         recEngine.onerror = function() {};
 
