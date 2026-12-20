@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+   <title>Андрійкова Читаночка Witty Newf A 214</title>
+
+   
+      <style>
+        :root, body.theme-0 { 
+            --bg: #f4f6f9; --panel-bg: #ffffff; --text: #1a252f; 
+            --box-bg: #dbe4ee; --box-text: #0f2942; --border: #7f8c8d;
+            --card: #ffffff; --accent: #2980b9; --green: #27ae60; --red: #e74c3c; --orange: #e67e22; --gray: #7f8c8d; --vocab: #d35400; 
+        }
+        body.theme-1 { --bg: #121212; --panel-bg: #1e1e1e; --text: #ffffff; --box-bg: #0d0d0d; --box-text: #ffffff; --border: #555555; --card: #1e1e1e; }
+        body.theme-2 { --bg: #0a2540; --panel-bg: #133b63; --text: #ffffff; --box-bg: #07192c; --box-text: #ffffff; --border: #3b6998; --card: #133b63; }
+        body.theme-3 { --bg: #075e32; --panel-bg: #0c7a43; --text: #ffffff; --box-bg: #043d20; --box-text: #ffffff; --border: #2ecc71; --card: #0c7a43; }
+        body.theme-4 { --bg: #e1f5fe; --panel-bg: #ffffff; --text: #01579b; --box-bg: #b3e5fc; --box-text: #013a63; --border: #0288d1; --card: #ffffff; }
+        body.theme-5 { --bg: #263238; --panel-bg: #37474f; --text: #eceff1; --box-bg: #1b2428; --box-text: #eceff1; --border: #607d8b; --card: #37474f; }
+        
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; transition: 0.3s; }
+        .hidden { display: none !important; }
+
+        /* Інверсія світлого та темного відтінків обраної гами для тесту на периферії */
+        body.invert-periph #test-screen { background: var(--box-bg) !important; color: var(--box-text) !important; border-color: var(--panel-bg) !important; }
+        body.invert-periph #test-title,
+        body.invert-periph .test-row { background: var(--panel-bg) !important; color: var(--text) !important; }
+        body.invert-periph #test-screen-counter { color: var(--box-text) !important; }
+
+        
+             #setup, #game, #test-screen, #pre-results-gate { background: var(--panel-bg); padding: 18px; border-radius: 15px; width: 100%; max-width: 850px; border: 3px solid var(--box-bg); box-shadow: 0 0 0 1px var(--border); text-align: center; box-sizing: border-box; margin: 0.5vh auto; }
+        #final-stats { background: var(--panel-bg); padding: 20px; border-radius: 15px; width: 98%; max-width: 1450px; border: 3px solid var(--box-bg); box-shadow: 0 0 0 1px var(--border); text-align: center; box-sizing: border-box; margin: 0.5vh auto; }
+
+        .setup-box { background: var(--box-bg); color: var(--box-text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
+        .setup-lbl { font-size: 11px; font-weight: 600; margin-bottom: 4px; text-align: left; opacity: 0.92; line-height: 1.15; }
+        
+        input, select { width: 100%; padding: 6px 8px; margin-top: 0; border-radius: 5px; border: 1px solid var(--border); font-size: 14px; background: var(--panel-bg); color: var(--text); box-sizing: border-box; }
+        
+        .btn-trash-plain { background: transparent !important; color: var(--box-text) !important; border: none !important; width: auto !important; padding: 0 6px !important; margin: 0 !important; font-size: 18px; cursor: pointer; line-height: 1; }
+        .btn-plus-green { background: #27ae60 !important; color: #ffffff !important; border: none !important; border-radius: 5px; width: 34px !important; min-width: 34px; padding: 0 !important; margin: 0 !important; font-size: 20px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .btn-row2-framed { background: var(--box-bg) !important; color: var(--box-text) !important; border: 1px solid var(--border) !important; border-radius: 8px; padding: 9px 6px !important; margin: 0 !important; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.15s; }
+        .btn-row2-framed:hover { filter: brightness(1.08); }
+
+             #setup { padding: 12px 14px !important; margin: 0 auto !important; }
+        #setup h2 { margin: 0 0 8px 0 !important; font-size: 14px !important; }
+        #setup .btn-main { padding: 11px !important; margin-top: 8px !important; font-size: 16px !important; }
+        #catBox { max-height: 225px; overflow-y: auto; background: var(--box-bg); color: var(--box-text); border: 1px solid var(--border); padding: 6px 8px; margin: 6px 0; border-radius: 8px; text-align: left; display: grid; grid-template-columns: 1fr 45px 45px 35px; gap: 5px; align-items: center; font-size: 13px; }
+
+        #progress-wrap { width: 100%; height: 14px; background: var(--box-bg); border-radius: 7px; overflow: hidden; display: flex; position: relative; margin-bottom: 12px; border: 1px solid var(--border); }
+        #zone-green { height: 100%; background: var(--green); transition: width 0.3s; }
+        #zone-red { height: 100%; background: var(--red); position: absolute; right: 0; top: 0; transition: width 0.3s; }
+        #timer-runner { position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--text); z-index: 5; }
+        
+        /* Картки слів у грі тепер повторюють двовідтінковій стиль рамок обраної теми */
+        .word-card { background: var(--box-bg); color: var(--box-text); border: 2px solid var(--border); padding: 1.5vh 20px; margin: 0.8vh 0; border-radius: 10px; font-size: clamp(20px, 3.8vh, 30px); font-weight: bold; cursor: pointer; user-select: none; transition: 0.15s; }
+        .word-card:hover { filter: brightness(1.08); border-color: var(--accent); }
+        .highlight-target { border-color: var(--red) !important; box-shadow: 0 0 15px var(--red); }
+        
+        /* Панель звукових хвиль: зверху учень, знизу еталон (один стовпчик) */
+        #spectrum-panel { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; padding: 6px 8px; background: var(--box-bg); border: 1px solid var(--border); border-radius: 8px; }
+        .spec-box { display: flex; flex-direction: column; width: 100%; }
+        .spec-title { font-size: 11px; font-weight: bold; color: var(--box-text); margin-bottom: 2px; text-align: left; opacity: 0.9; }
+        .spec-canvas { width: 100%; height: 42px; background: #0f172a; border-radius: 5px; border: 1px solid var(--border); display: block; }
+        #game.stream-mode-dense #spectrum-panel { margin-top: 4px; padding: 4px 6px; gap: 3px; }
+        #game.stream-mode-dense .spec-canvas { height: 32px; }
+
+
+
+               /* МОБІЛЬНА ВЕРСІЯ (DBA7): 6–12 рядків */
+        #game.stream-mode-med { padding: 10px 10px !important; margin: 0 auto !important; }
+        #game.stream-mode-med #target-instr { margin-bottom: 8px !important; font-size: 20px !important; }
+        #game.stream-mode-med .word-card { 
+            font-size: 16px !important;   /* 👈 РОЗМІР ШРИФТУ ДЛЯ 6–12 РЯДКІВ */
+            min-height: 18px !important;  /* 👈 ВИСОТА РЯДКА (ПІД ПАЛЕЦЬ) ДЛЯ 6–12 РЯДКІВ */
+            padding: 2px 12px !important; 
+            margin: 4px 0 !important; 
+            border-radius: 6px; 
+            border-width: 1px; 
+            line-height: 1.2; 
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        #game.stream-mode-med .btn-vocab { padding: 14px 10px !important; font-size: 17px !important; margin-top: 10px !important; }
+
+        /* МОБІЛЬНА ВЕРСІЯ (DBA7): 13–21 рядків */
+        #game.stream-mode-dense { padding: 6px 8px !important; margin: 0 auto !important; }
+        #game.stream-mode-dense > div:first-child { font-size: 18px !important; margin-bottom: 4px !important; }
+        #game.stream-mode-dense #progress-wrap { margin-bottom: 4px !important; height: 8px !important; }
+        #game.stream-mode-dense #target-instr { margin-bottom: 4px !important; font-size: 17px !important; line-height: 1.15 !important; }
+        #game.stream-mode-dense .word-card { 
+            font-size: 15px;   /* 👈 РОЗМІР ШРИФТУ ДЛЯ 13–21 РЯДКІВ */
+            min-height: 14px;  /* 👈 ВИСОТА РЯДКА (ПІД ПАЛЕЦЬ) ДЛЯ 13–21 РЯДКІВ */
+            padding: 1px 10px; 
+            margin: 1px 0; 
+            border-radius: 6px; 
+            border-width: 1px; 
+            line-height: 1.1; 
+            display: flex; align-items: center; justify-content: center;
+        }
+        #game.stream-mode-dense .btn-vocab { padding: 10px 10px !important; font-size: 15px !important; margin-top: 6px !important; }
+
+
+
+
+        
+                     /* 🔥 ЕКРАН ТЕСТУ ПАМ'ЯТІ (КОМПАКТНИЙ ДЛЯ 10–15 РЯДКІВ) */
+        #test-screen { padding: 10px 14px !important; margin: 0 auto !important; }
+        #test-title { margin: 0 auto 4px auto !important; padding: 5px 8px !important; }
+        #test-screen-counter { margin-bottom: 4px !important; font-size: 13px !important; }
+        #test-grid { display: flex; flex-direction: column; gap: 2px; margin: 2px auto 8px auto; max-width: 750px; }
+        .test-row { padding: 3px 10px; border-radius: 6px; border: 1px solid var(--border); font-size: 16px; font-weight: bold; text-align: center; transition: 0.12s; user-select: none; min-height: 20px; line-height: 1.15; display: flex; align-items: center; justify-content: center; background: var(--box-bg); color: var(--box-text); }
+        .row-relevant { border-left: 6px solid #2980b9; }
+        .row-peripheral { border-left: 6px solid #27ae60; }
+        .row-active { border: 2px solid #f1c40f !important; box-shadow: 0 0 10px rgba(241, 196, 15, 0.85); transform: scale(1.01); z-index: 2; filter: brightness(1.05); }
+        .ans-correct { background: #16a34a !important; color: #ffffff !important; border-color: #ffffff !important; }
+        .ans-wrong { background: #dc2626 !important; color: #ffffff !important; border-color: #ffffff !important; }
+        .ans-dontknow { background: #ca8a04 !important; color: #ffffff !important; border-color: #ffffff !important; }
+
+        .test-control-panel { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; max-width: 750px; margin: 0 auto; }
+        .btn-action-test { padding: 10px 5px; font-size: 15px; margin-top: 0; border-radius: 8px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 3px 5px rgba(0,0,0,0.25); color: white; border: none; font-weight: bold; cursor: pointer; }
+        .btn-action-test:active { transform: scale(0.97); }
+        .bg-btn-yes { background: #27ae60; }
+        .bg-btn-skip { background: #e67e22; }
+        .bg-btn-no { background: #e74c3c; }
+
+
+               /* 🔥 ТАБЛИЦІ ТА БЛОКИ АНАЛІТИКИ ПІД ОБРАНУ ГАМУ */
+        table { width: 100%; font-size: 13px; border-collapse: collapse; margin-top: 15px; background: var(--panel-bg) !important; color: var(--text) !important; }
+        th, td { border: 1px solid var(--border); padding: 8px; text-align: center; }
+        th { background-color: var(--box-bg) !important; color: var(--box-text) !important; font-weight: bold; }
+
+        /* 🔥 СТИЛІ ДЛЯ 33-СТОВПЧИКОВОГО АРХІВУ */
+        table.archive-table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; white-space: nowrap; background: var(--panel-bg) !important; color: var(--text) !important; margin-top: 8px; }
+        table.archive-table th, table.archive-table td { border: 1px solid var(--border); padding: 5px 3px; }
+        .grp-meta   { background-color: var(--box-bg) !important; color: var(--box-text) !important; font-weight: bold; }
+        .grp-stream { background-color: #34495e !important; color: #f1c40f !important; font-weight: bold; }
+        .grp-focus  { background-color: #0a2540 !important; color: #5dade2 !important; font-weight: bold; }
+        .grp-periph { background-color: #075e32 !important; color: #58d68d !important; font-weight: bold; }
+        .sub-present { background-color: rgba(255, 255, 255, 0.12) !important; color: #ffffff !important; }
+        .sub-absent  { background-color: rgba(0, 0, 0, 0.25) !important; color: #e0e0e0 !important; }
+        .sub-fail    { background-color: rgba(231, 76, 60, 0.28) !important; color: #ff7675 !important; }
+        .c-ok   { color: #27ae60 !important; font-weight: bold; }
+        .c-err  { color: #e74c3c !important; font-weight: bold; }
+        .c-skip { color: #e67e22 !important; font-weight: bold; }
+        .c-pct  { color: #e74c3c !important; font-weight: bold; background-color: rgba(231, 76, 60, 0.12) !important; }
+        .c-time { color: var(--gray) !important; font-size: 10px; }
+        .b-right { border-right: 2px solid var(--border) !important; }
+        table.archive-table tbody tr:nth-child(even) { background-color: var(--box-bg) !important; }
+        table.archive-table tbody tr:hover { filter: brightness(1.06); }
+
+        @media print {
+            @page { size: landscape; margin: 6mm; }
+            body { background: #ffffff !important; color: #000000 !important; margin: 0; }
+            #final-stats { border: none; width: 100%; max-width: 100%; padding: 0; box-shadow: none; }
+            .btn-main, .btn-export, #protocolTableContainer, h3:nth-of-type(2) { display: none !important; }
+            #historyTableContainer { overflow: visible !important; max-height: none !important; }
+            table.archive-table { font-size: 8px; }
+            table.archive-table th, table.archive-table td { border: 1px solid #888 !important; padding: 2px 1.5px; color: #000 !important; background: #fff !important; }
+        }
+        
+        .btn-main { background: var(--green); color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 18px; cursor: pointer; font-weight: bold; margin-top: 12px; }
+        .btn-file { background: #3498db; color: white; border: none; padding: 10px; width: 100%; border-radius: 6px; font-size: 14px; cursor: pointer; font-weight: bold; margin-top: 5px; }
+        .btn-del-sm { background: none; color: #e74c3c; border: none; font-size: 16px; cursor: pointer; font-weight: bold; padding: 0; width: auto; }
+        .btn-vocab { background: var(--orange); color: white; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 18px; cursor: pointer; font-weight: bold; margin-top: 15px; text-transform: uppercase; }
+        .btn-export { background: #9b59b6; color: white; border: none; padding: 10px; width: 100%; border-radius: 6px; font-size: 14px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .stat-block { text-align: left; background: var(--box-bg); color: var(--box-text); border: 1px solid var(--border); padding: 12px; border-radius: 8px; margin-bottom: 15px; }
+        
+        .stat-title { font-weight: bold; font-size: 16px; color: var(--box-text); margin-bottom: 5px; text-transform: uppercase; }
+        .light-heading { color: var(--text) !important; font-weight: bold; text-transform: uppercase; }
+  
+        /* Адаптація малих таблиць під вертикальний екран смартфона (не зачіпає велику archive-table) */
+        #final-stats table:not(.archive-table) {
+            width: 100% !important;
+            table-layout: fixed;
+            font-size: 12px;
+        }
+        #final-stats table:not(.archive-table) th,
+        #final-stats table:not(.archive-table) td {
+            padding: 4px 2px !important;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal !important;
+            line-height: 1.15;
+        }
+        @media (max-width: 600px) {
+            #final-stats table:not(.archive-table) {
+                font-size: 10.5px;
+            }
+            #final-stats table:not(.archive-table) th,
+            #final-stats table:not(.archive-table) td {
+                padding: 3px 1px !important;
+            }
+        }
+
+
+  </style>
+
+
+
+</head>
+
+
+
+
+
+<body class="theme-0" id="mainBody">
+<div id="setup">
+       <h2 id="appMainTitle" style="margin:0 0 12px 0; font-size: 17px; line-height: 1.25;"></h2>
+
+   
+    <div style="display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap;">
+        <div class="setup-box" style="flex: 1.3; min-width: 220px;">
+            <span class="setup-lbl">Ім’я учня та вимогливість</span>
+            <div style="display: flex; gap: 4px; align-items: center;">
+                <select id="userSelect" onchange="switchUser()" style="flex: 1.5; min-width: 100px;"></select>
+                <select id="strictLevel" onchange="saveS()" title="Рівень вимогливості до вимови учня" style="width: auto; min-width: 98px; padding: 6px 4px; font-weight: bold;">
+                    <option value="0.65">🟢 65% М'який</option>
+                    <option value="0.80" selected>🟡 80% Норма</option>
+                    <option value="1.00">🔴 100% Суворий</option>
+                </select>
+                <button class="btn-trash-plain" onclick="deleteCurrentUser()" title="Видалити учня">🗑️</button>
+            </div>
+        </div>
+        <div class="setup-box" style="flex: 1.2; min-width: 210px;">
+            <span class="setup-lbl">Зарахувати нового учня</span>
+            <div style="display: flex; gap: 5px; align-items: stretch;">
+                <input type="text" id="newPName" placeholder="Введіть ім'я..." style="flex: 1;">
+                <button class="btn-plus-green" onclick="enrollNewUser()" title="Зарахувати учня">+</button>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+        <div style="flex:1; min-width: 165px;">
+            <input type="file" id="fileInput" multiple accept=".txt" style="display:none" onchange="handleFileSelect(this)">
+            <button class="btn-row2-framed" onclick="document.getElementById('fileInput').click()">📂 Завантажити словники</button>
+        </div>
+        <div style="flex:1; min-width: 165px;">
+            <button class="btn-row2-framed" onclick="exportDictionary()">📥 Зберегти складні слова</button>
+        </div>
+        <div style="flex:1; min-width: 165px;">
+            <input type="file" id="diffImportInput" accept=".txt" style="display:none" onchange="importEditedDictionary(this)">
+            <button class="btn-row2-framed" onclick="document.getElementById('diffImportInput').click()">📤 Завантажити редагований</button>
+        </div>
+    </div>
+
+    <div id="catBox">Словники не завантажені</div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 2.4fr 0.65fr; gap: 6px; margin-top: 8px;">
+        <div class="setup-box">
+            <span class="setup-lbl">Тривалість сеансу</span>
+            <input type="number" id="tTime" value="300" onchange="saveS()">
+        </div>
+        <div class="setup-box">
+            <span class="setup-lbl">Час на завдання</span>
+            <input type="number" id="sTime" value="5" onchange="saveS()">
+        </div>
+        <div class="setup-box">
+            <span class="setup-lbl">Кількість рядків</span>
+            <input type="number" id="rCount" value="4" min="1" max="21" onchange="saveS()">
+        </div>
+        <div class="setup-box">
+            <span class="setup-lbl">Кольорова гама</span>
+            <select id="thSel" onchange="updateTheme(); saveS();">
+                <option value="0">Біла схема — бадьорить</option>
+                <option value="1">Чорна — стимулює</option>
+                <option value="2">Синя — концентрує</option>
+                <option value="3">Зелена — заспокоює</option>
+                <option value="4">Блакитна — антидепресивна</option>
+                <option value="5">Нічна — нейтральна</option>
+            </select>
+        </div>
+        <div class="setup-box" style="align-items: center;">
+            <span class="setup-lbl" style="text-align: center; width: 100%;">Голос</span>
+            <div style="display: flex; align-items: center; justify-content: center; height: 100%; padding: 2px 0;">
+                <input type="checkbox" id="voiceToggle" onchange="saveS()" style="width: 20px; height: 20px; cursor: pointer;">
+            </div>
+        </div>
+    </div>
+
+    <button class="btn-main" onclick="startGame()">ПОЧАТИ ТРЕНУВАННЯ</button>
+</div>
+
+
+<div id="game" class="hidden">
+    <div style="display:flex; justify-content: space-around; font-weight:bold; font-size:22px; margin-bottom:10px;">
+        <span style="color:var(--green)">✅ <span id="cnt-ok">0</span></span>
+        <span style="color:var(--orange)">❌ <span id="cnt-err">0</span></span>
+        <span style="color:var(--gray)">⏳ <span id="cnt-skip">0</span></span>
+        <span id="g-timer">300</span>
+    </div>
+    <div id="progress-wrap"><div id="zone-green"></div><div id="zone-red" style="width:30%;"></div><div id="timer-runner"></div></div>
+    <div id="target-instr" style="font-weight:bold; font-size:22px; margin-bottom:15px; color:var(--red); text-transform: uppercase;"></div>
+    
+
+
+    <div id="words-cont"></div>
+    <div id="spectrum-panel" class="hidden">
+        <div class="spec-box">
+            <span class="spec-title">🎙️ Ваш голос (звукова хвиля)</span>
+            <canvas id="canvasUser" class="spec-canvas" width="600" height="42"></canvas>
+        </div>
+        <div class="spec-box">
+            <span class="spec-title">🎯 Еталон (звукова хвиля)</span>
+            <canvas id="canvasRef" class="spec-canvas" width="600" height="42"></canvas>
+        </div>
+    </div>
+
+    <button class="btn-vocab" style="padding: 22px 15px; font-size: 20px; margin-top: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);" onclick="sendToVocabularyActive()">🗂️ ДО СЛОВНИКА СКЛАДНИХ СЛІВ</button>
+</div>
+
+<!-- 🔥 ЗБІЛЬШЕНІ НАЗВИ В ОДИН СУЦІЛЬНИЙ РЯДОК (white-space: nowrap) -->
+<div id="test-screen" class="hidden">
+    <h1 id="test-title" style="margin:0 auto 10px auto; font-size:22px; font-weight:bold; line-height:1.2; color:var(--box-text); background:var(--box-bg); border:1px solid var(--border); padding:8px 10px; border-radius:8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Чи були ці релевантні слова у попередньому сеансі?</h1>
+    <div id="test-screen-counter" style="font-size:14px; font-weight:bold; margin-bottom:8px; color:var(--text); opacity:0.85;">Екран 1 з 4</div>
+
+    <div id="test-grid"></div>
+    <div class="test-control-panel">
+        <button class="btn-action-test bg-btn-yes" onclick="pressTestButton(1)">БУЛИ</button>
+        <button class="btn-action-test bg-btn-skip" onclick="pressTestButton(3)">НЕ ПАМ’ЯТАЮ</button>
+        <button class="btn-action-test bg-btn-no" onclick="pressTestButton(2)">НЕ БУЛО</button>
+    </div>
+</div>
+
+
+
+
+
+<!-- Проміжний екран-шлюз перед відкриттям результатів -->
+<div id="pre-results-gate" class="hidden">
+    <h2 style="margin: 0 0 15px 0; color: var(--text);">Тренування та тест пам'яті завершено!</h2>
+    <p style="font-size: 16px; margin-bottom: 25px; color: var(--text); opacity: 0.85;">Натисніть кнопку нижче, щоб зафіксувати архів сеансу, зберегти оновлений словник складних слів та відкрити статистику.</p>
+    <button onclick="unlockResultsAndSave()" style="background: var(--box-bg); color: var(--box-text); border: 2px solid var(--border); font-size: 20px; padding: 22px 15px; border-radius: 10px; font-weight: bold; width: 100%; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">📊 Показати результати сеансу та 📥 Зберегти складні слова</button>
+</div>
+
+
+
+
+<div id="final-stats" class="hidden">
+    <h2 style="margin:0 0 10px 0;">Результати сеансу тренування</h2>
+    <h3 style="margin:0 0 12px 0; text-align:left;">Учень: <span id="res-user-name"></span></h3>
+
+    <h3 class="light-heading" style="margin:14px 0 4px 0; text-align:left;">1. Потік слів (останні 10 сеансів)</h3>
+    <div id="tableStreamContainer" class="sticky-table-wrap"></div>
+
+    <h3 class="light-heading" style="margin:16px 0 4px 0; text-align:left;">2. Пам’ять у фокусі уваги (останні 10 сеансів)</h3>
+    <div id="tableFocusContainer" class="sticky-table-wrap"></div>
+
+    <h3 class="light-heading" style="margin:16px 0 4px 0; text-align:left;">3. Пам’ять на периферії уваги (останні 10 сеансів)</h3>
+    <div id="tablePeriphContainer" class="sticky-table-wrap"></div>
+
+    <h3 class="light-heading" style="margin:16px 0 4px 0; text-align:left;">4. Складні слова поточного сеансу</h3>
+    <div id="tableSessionDiffContainer" style="overflow-x:auto; max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px;"></div>
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px 0; padding: 10px 12px; background: var(--box-bg); color: var(--box-text); border: 1px solid var(--border); border-radius: 8px; flex-wrap: wrap; gap: 8px;">
+        <button onclick="exportArchiveCSV()" style="width: auto; padding: 10px 14px; margin: 0; background: var(--panel-bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer;">📥 Експорт сумарної таблиці (CSV)</button>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button class="btn-main" style="width: auto; padding: 10px 16px; margin: 0; font-size: 14px;" onclick="location.reload()">НА СТАРТОВИЙ ЕКРАН</button>
+            <button onclick="exitProgram()" style="width: auto; padding: 10px 16px; margin: 0; font-size: 14px; background: #e74c3c; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">🚪 ЗАВЕРШИТИ РОБОТУ</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .sticky-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 10px;
+    }
+    .compact-stat-tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+        text-align: center;
+    }
+    .compact-stat-tbl th, .compact-stat-tbl td {
+        padding: 4px 3px;
+        border: 1px solid var(--border);
+        line-height: 1.15;
+    }
+    .compact-stat-tbl th {
+        background: var(--box-bg);
+        color: var(--box-text);
+        font-weight: bold;
+    }
+    .compact-stat-tbl td {
+        background: var(--panel-bg);
+        color: var(--text);
+    }
+    .num-big {
+        font-size: 14.5px;
+        font-weight: 800;
+    }
+    .cat-col-land {
+        max-width: 105px;
+        width: 105px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left !important;
+        padding-left: 5px !important;
+    }
+
+    .view-port { display: none; }
+    .view-land { display: inline; }
+
+    @media (orientation: portrait) and (max-width: 768px) {
+        .view-land { display: none; }
+        .view-port { display: inline; }
+        .compact-stat-tbl {
+            table-layout: fixed;
+            font-size: 10px;
+        }
+        .compact-stat-tbl th, .compact-stat-tbl td {
+            padding: 3px 1px;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        .num-big {
+            font-size: 12px;
+            font-weight: 800;
+        }
+        .ms-sub {
+            font-size: 8.5px;
+            opacity: 0.85;
+            display: block;
+        }
+    }
+</style>
+
+<script>
+let users = [], currentUser = "", db = {};
+let userLearned = {}, userDifficult = {}, usedBgPool = {}, userCatSessions = {};
+
+let pool = [], catNow = "", targetW = "";
+let stats = {ok:0, err:0, skip:0, choiceErr:0}, gT, pT, isWaitingAfterError = false;
+
+let totalTasksCounter = 0, delayedQueue = [];
+let wordStartTime = 0, sessionProtocol = [];
+let sessionWordFails = {}, sessionDifficultList = [];
+
+let wordsSeenTarget = [], wordsSeenBackground = [];
+
+
+let allMemoryTestWords = []; 
+let totalTestScreens = 4;     
+let currentScreenIndex = 0;   
+let currentWordIndexInScreen = 0; 
+let currentScreenWords = [];  
+let currentTestMode = "";     
+let testWordStartTime = 0;
+let testTimer = null;         
+let focusTestResults = [];
+let peripheralTestResults = [];
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(f, d) {
+    try {
+        const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+        o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+d);
+    } catch(e) {}
+}
+
+// Пробудження списку голосів у браузері
+if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = function() {
+        window.speechSynthesis.getVoices();
+    };
+}
+
+function speakEnglishBaritone(word) {
+    // 1. Перевіряємо, чи увімкнена галочка "Голос підказок"
+    const vt = document.getElementById('voiceToggle');
+    if (vt && !vt.checked) return;
+
+    // 2. Витягуємо з тексту ТІЛЬКИ англійські слова (латиницю)
+    const latinWords = word.match(/[a-zA-Z]+(?:['-][a-zA-Z]+)*/g);
+    if (!latinWords || latinWords.length === 0) return;
+
+    const textToSpeak = latinWords.join(' ');
+
+    try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(textToSpeak);
+        utterance.lang = 'en-GB'; // Встановлюємо британську англійську
+        utterance.rate = 0.85;   // Розбірлива дикція
+        utterance.pitch = 0.82;   // Тембр баритона
+
+        const voices = window.speechSynthesis.getVoices();
+        
+        // Пріоритетний пошук британського чоловічого голосу (Windows + Android)
+        const ukMaleVoice = voices.find(v => 
+            (v.lang === 'en-GB' || v.lang === 'en_GB') && 
+            /male|george|daniel|arthur|oliver|harry|ryan|brian|uk english male/i.test(v.name)
+        ) || voices.find(v => v.lang === 'en-GB' || v.lang === 'en_GB') 
+          || voices.find(v => v.lang.startsWith('en'));
+
+        if (ukMaleVoice) {
+            utterance.voice = ukMaleVoice;
+        }
+
+        window.speechSynthesis.speak(utterance);
+    } catch (e) {}
+}
+
+
+
+
+
+function initUserSystem() {
+    try {
+        users = JSON.parse(localStorage.getItem('chicom_users_list') || "[]");
+        currentUser = localStorage.getItem('chicom_current_user') || "";
+    } catch (e) {
+        users = ["Андрійко"]; currentUser = "Андрійко";
+    }
+    if (!users || !users.length) { users = ["Андрійко"]; currentUser = "Андрійко"; }
+    rebuildUserSelect(); loadUserFolder(currentUser);
+}
+
+
+
+function rebuildUserSelect() {
+    const sel = document.getElementById('userSelect'); if (!sel) return;
+    sel.innerHTML = "";
+    users.forEach(u => {
+        const opt = document.createElement('option'); opt.value = u; opt.innerText = "📁 " + u;
+        if (u === currentUser) opt.selected = true;
+        sel.appendChild(opt);
+    });
+}
+
+function enrollNewUser() {
+    const inp = document.getElementById('newPName');
+    const newName = inp ? inp.value.trim() : "";
+    if (!newName) {
+        alert("Будь ласка, введіть ім'я нового учня!");
+        return;
+    }
+    if (users.includes(newName)) {
+        alert("Учень з іменем «" + newName + "» вже є у списку!");
+        return;
+    }
+    users.push(newName);
+    currentUser = newName;
+    inp.value = "";
+    
+    userLearned = {};
+    userDifficult = {};
+    usedBgPool = {};
+    userCatSessions = {};
+    
+    try {
+        localStorage.setItem('chicom_users_list', JSON.stringify(users));
+        localStorage.setItem('chicom_current_user', currentUser);
+    } catch(e) {}
+    
+    rebuildUserSelect();
+    saveUserFolder();
+    buildCategoryUI();
+    
+    exportDictionary();
+    alert("Учня «" + newName + "» зараховано! Порожній словник складних слів збережено у папку Завантаження.");
+}
+
+function deleteCurrentUser() {
+    if (users.length <= 1) {
+        alert("Неможливо видалити єдиного учня зі списку!");
+        return;
+    }
+    if (!confirm("Ви дійсно хочете видалити учня «" + currentUser + "» та всю його статистику?")) return;
+    
+    const uToDel = currentUser;
+    users = users.filter(u => u !== uToDel);
+    currentUser = users[0];
+    
+    try {
+        localStorage.removeItem("learned_" + uToDel);
+        localStorage.removeItem("diff_" + uToDel);
+        localStorage.removeItem("bgpool_" + uToDel);
+        localStorage.removeItem("sessions_" + uToDel);
+        localStorage.removeItem("cfg_" + uToDel);
+        localStorage.removeItem("chicom_history_" + uToDel);
+        localStorage.setItem('chicom_users_list', JSON.stringify(users));
+        localStorage.setItem('chicom_current_user', currentUser);
+    } catch(e) {}
+    
+    rebuildUserSelect();
+    loadUserFolder(currentUser);
+}
+
+
+function switchUser() {
+    currentUser = document.getElementById('userSelect').value;
+    try { localStorage.setItem('chicom_current_user', currentUser); } catch(e){}
+    document.getElementById('newPName').value = ""; loadUserFolder(currentUser);
+}
+
+function loadUserFolder(uName) {
+    currentUser = uName;
+    try {
+        db = JSON.parse(localStorage.getItem('trainer_custom_db') || "{}");
+        userLearned = JSON.parse(localStorage.getItem("learned_" + uName) || "{}");
+        userDifficult = JSON.parse(localStorage.getItem("diff_" + uName) || "{}");
+        usedBgPool = JSON.parse(localStorage.getItem("bgpool_" + uName) || "{}");
+        userCatSessions = JSON.parse(localStorage.getItem("sessions_" + uName) || "{}");
+
+        const s = JSON.parse(localStorage.getItem("cfg_" + uName));
+        const strictEl = document.getElementById('strictLevel');
+        if (s) {
+            document.getElementById('tTime').value = s.t || 300;
+            document.getElementById('sTime').value = s.s || 5;
+            document.getElementById('rCount').value = s.r || 4;
+            document.getElementById('thSel').value = s.th || 0;
+            document.getElementById('voiceToggle').checked = s.vt;
+            if (strictEl) {
+                strictEl.value = s.sl || "0.80";
+            }
+        } else if (strictEl) {
+            strictEl.value = "0.80";
+        }
+    } catch (e) {
+        db = db || {}; userLearned = userLearned || {}; userDifficult = userDifficult || {}; usedBgPool = usedBgPool || {}; userCatSessions = userCatSessions || {};
+    }
+    updateTheme(); buildCategoryUI();
+}
+
+function saveUserFolder() {
+    if (!currentUser) return;
+    const cats = Array.from(document.querySelectorAll('input[name="cats"]:checked')).map(c => c.value);
+    const bg = Array.from(document.querySelectorAll('input[name="bg_cats"]:checked')).map(c => c.value);
+    const strictEl = document.getElementById('strictLevel');
+    const strictVal = strictEl ? strictEl.value : "0.80";
+    try {
+        localStorage.setItem("cfg_" + currentUser, JSON.stringify({
+            p: currentUser,
+            t: document.getElementById('tTime').value,
+            s: document.getElementById('sTime').value,
+            r: document.getElementById('rCount').value,
+            th: document.getElementById('thSel').value,
+            vt: document.getElementById('voiceToggle').checked,
+            sl: strictVal,
+            c: cats,
+            bg: bg
+        }));
+        localStorage.setItem("learned_" + currentUser, JSON.stringify(userLearned));
+        localStorage.setItem("diff_" + currentUser, JSON.stringify(userDifficult));
+        localStorage.setItem("bgpool_" + currentUser, JSON.stringify(usedBgPool));
+        localStorage.setItem("sessions_" + currentUser, JSON.stringify(userCatSessions));
+    } catch (e) {}
+}
+
+
+function handleFileSelect(input) {
+    const files = input.files; if (!files.length) return;
+    let loaded = 0;
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i]; const reader = new FileReader(); const cName = file.name.replace('.txt', '');
+        reader.onload = function(e) {
+            const arr = e.target.result.split(/[,;\n\r]+/).map(w => w.trim()).filter(w => w.length > 0);
+            if (arr.length) db[cName] = arr;
+            loaded++; 
+            if (loaded === files.length) { 
+                try { localStorage.setItem('trainer_custom_db', JSON.stringify(db)); } catch(err){}
+                buildCategoryUI(); 
+            }
+        };
+        reader.readAsText(file, "UTF-8");
+    }
+}
+
+function deleteDictionary(k) {
+    if (confirm("Видалити словник " + k + "?")) { delete db[k]; try{localStorage.setItem('trainer_custom_db', JSON.stringify(db));}catch(e){} buildCategoryUI(); saveS(); }
+}
+
+
+
+
+
+function buildCategoryUI() {
+    const cont = document.getElementById('catBox'); if (!cont) return;
+    if (!Object.keys(db).length) { cont.innerHTML = "Словники не завантажені"; return; }
+    cont.innerHTML = "<div style='display: contents; font-weight: bold; text-align: center;'><span style='text-align: left;'>Категорія (Вивчено / Всього)</span><span>🎯 Ціль</span><span>Bg Фон</span><span>🗑️</span></div>";
+    const s = {};
+    try { Object.assign(s, JSON.parse(localStorage.getItem("cfg_" + currentUser)) || {}); } catch(e){}
+    Object.keys(db).forEach(k => {
+        let ic = s.c ? s.c.includes(k) : true; let ib = s.bg ? s.bg.includes(k) : true;
+        let totalCount = db[k].length;
+        let learnedCount = userLearned[k] ? userLearned[k].length : 0;
+        let statusText = totalCount > 500 ? (learnedCount + " / " + totalCount) : ("всі / " + totalCount);
+        cont.innerHTML += "<span style='text-align: left; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;'><b>" + k + "</b> (" + statusText + ")</span>" +
+            "<input type='checkbox' name='cats' value='" + k + "' " + (ic?'checked':'') + " onchange='saveS()' style='width:18px; height:18px; margin:auto; cursor:pointer;'>" +
+            "<input type='checkbox' name='bg_cats' value='" + k + "' " + (ib?'checked':'') + " onchange='saveS()' style='width:18px; height:18px; margin:auto; cursor:pointer;'>" +
+            "<button class='btn-del-sm' onclick='deleteDictionary(\"" + k + "\")'>❌</button>";
+    });
+}
+function saveS() { if (currentUser) saveUserFolder(); }
+function updateTheme() { document.getElementById('mainBody').className = 'theme-' + document.getElementById('thSel').value; }
+
+function getWordsFromSlidingWindow(cName) {
+    let all = db[cName] || [];
+    if (all.length <= 500) {
+        return [...all];
+    }
+    let learned = userLearned[cName] || [];
+    let unlearned = all.filter(w => !learned.includes(w.toLowerCase()));
+    
+    if (unlearned.length === 0 && all.length > 0) {
+        userLearned[cName] = [];
+        saveUserFolder();
+        unlearned = [...all];
+    }
+    return unlearned.slice(0, 200);
+}
+
+let activeSessionWindow = [];
+
+function getBackgroundWords(cName) {
+    let all = db[cName] || [];
+    if (all.length <= 500) {
+        return { availableBg: [...all], catName: cName };
+    }
+    let learned = userLearned[cName] || [];
+    if (learned.length > 0) {
+        let learnedOriginalCase = all.filter(w => learned.includes(w.toLowerCase()));
+        if (learnedOriginalCase.length > 0) {
+            return { availableBg: learnedOriginalCase, catName: cName };
+        }
+    }
+    return { availableBg: all.slice(0, 200), catName: cName };
+}
+
+function markBgWordAsUsed(cName, w) { }
+
+let trainingDurationSetting = 300;
+
+function startGame() {
+    window.isStreamStopped = false;
+    initSpeechListening();
+
+
+    try {
+        if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.resume();
+            const silentUtterance = new SpeechSynthesisUtterance('');
+            silentUtterance.volume = 0;
+            window.speechSynthesis.speak(silentUtterance);
+        }
+    } catch(e) {}
+
+    const newNameInput = document.getElementById('newPName').value.trim();
+    if (newNameInput.length > 0) {
+        if (users.includes(newNameInput)) { return alert("Користувач з таким ім'ям вже існує!"); }
+        users.push(newNameInput); currentUser = newNameInput;
+        try {
+            localStorage.setItem('chicom_users_list', JSON.stringify(users));
+            localStorage.setItem('chicom_current_user', currentUser);
+        } catch(e){}
+        document.getElementById('newPName').value = "";
+        rebuildUserSelect(); loadUserFolder(currentUser); saveUserFolder();
+    } else {
+        const userSel = document.getElementById('userSelect'); if (userSel) currentUser = userSel.value;
+    }
+
+    const sel = Array.from(document.querySelectorAll('input[name="cats"]:checked')).map(c => c.value);
+    if (sel.length === 0) {
+        return alert("Оберіть один цільовий словник у колонці «🎯 Ціль»!");
+    }
+    if (sel.length > 1) {
+        return alert("Помилка! Цільовим у сеансі може бути ТІЛЬКИ ОДИН словник.\nЗніміть зайві позначки в колонці «🎯 Ціль».");
+    }
+
+    saveUserFolder();
+    catNow = sel[0]; 
+    
+    // Збільшуємо лічильник сеансів учня для поточної релевантної категорії
+    if (!userCatSessions[catNow]) userCatSessions[catNow] = 0;
+    userCatSessions[catNow]++;
+    let currentSessionNum = userCatSessions[catNow];
+    saveUserFolder();
+
+    activeSessionWindow = getWordsFromSlidingWindow(catNow);
+    
+    // Відбираємо складні слова цієї категорії, заплановані на 1-й, 3-й або 7-й сеанс
+    let dueDifficultWords = [];
+    if (userDifficult[catNow]) {
+        Object.keys(userDifficult[catNow]).forEach(wKey => {
+            let item = userDifficult[catNow][wKey];
+            if (typeof item === 'object' && item.dueSessions && item.dueSessions.includes(currentSessionNum)) {
+                dueDifficultWords.push(item.original || wKey);
+            } else if (typeof item === 'number' && item > 0) {
+                dueDifficultWords.push(wKey);
+            }
+        });
+    }
+
+    // Об'єднуємо вікно релевантних слів зі складними словами для цього сеансу без дублювання
+    let combinedPool = [...activeSessionWindow];
+    dueDifficultWords.forEach(dw => {
+        if (!combinedPool.some(w => w.toLowerCase() === dw.toLowerCase())) {
+            combinedPool.push(dw);
+        }
+    });
+
+    pool = combinedPool.sort(() => Math.random() - 0.5);
+    
+    stats = {ok:0, err:0, skip:0, choiceErr:0}; 
+    totalTasksCounter = 0;
+    delayedQueue = []; 
+    sessionWordFails = {};
+    sessionDifficultList = [];
+    isWaitingAfterError = false; 
+    sessionProtocol = []; wordsSeenTarget = []; wordsSeenBackground = []; focusTestResults = []; peripheralTestResults = [];
+    upUI();
+    document.getElementById('setup').classList.add('hidden'); 
+    document.getElementById('game').classList.remove('hidden');
+
+    const gameEl = document.getElementById('game');
+    gameEl.classList.remove('stream-mode-med', 'stream-mode-dense');
+    let rowsSelected = parseInt(document.getElementById('rCount').value) || 4;
+    if (rowsSelected >= 6 && rowsSelected <= 12) {
+        gameEl.classList.add('stream-mode-med');
+    } else if (rowsSelected >= 13) {
+        gameEl.classList.add('stream-mode-dense');
+    }
+
+    trainingDurationSetting = parseInt(document.getElementById('tTime').value) || 300; 
+    document.getElementById('g-timer').innerText = trainingDurationSetting;
+    const zGreen = document.getElementById('zone-green');
+    document.getElementById('zone-red').style.width = "0%";
+    document.getElementById('timer-runner').style.display = "none";
+    zGreen.style.width = "100%";
+    zGreen.style.background = "var(--green)";
+    let t = trainingDurationSetting;
+    gT = setInterval(() => { 
+        t--; 
+        document.getElementById('g-timer').innerText = Math.max(0, t); 
+        let pct = Math.max(0, (t / trainingDurationSetting) * 100);
+        zGreen.style.width = pct + "%";
+        if (pct <= 15) { zGreen.style.background = "var(--orange)"; }
+        if (t <= 0) {
+            window.isStreamStopped = true;
+            finishTrainingSession(); 
+        }
+    }, 1000);
+    next(true); 
+}
+
+function next(isFirst = false) {
+    if (window.isStreamStopped) return;
+
+    beep(440, 0.08);
+    isWaitingAfterError = false; 
+ 
+    if (!isFirst) { totalTasksCounter++; } 
+    if (!pool.length) { pool = [...activeSessionWindow].sort(() => Math.random() - 0.5); }
+    
+    let isFromQueue = false;
+    let delayedIndex = delayedQueue.findIndex(q => q.triggerStep === totalTasksCounter);
+    if (delayedIndex !== -1) {
+        targetW = delayedQueue[delayedIndex].word;
+        delayedQueue.splice(delayedIndex, 1); 
+        isFromQueue = true;
+    } else {
+        targetW = pool.pop();
+    }
+    if (!targetW) { finishTrainingSession(); return; }
+    targetW = targetW.toString().replace(/[\r\n]+/g, "").trim();
+    if (!wordsSeenTarget.includes(targetW)) { wordsSeenTarget.push(targetW); }
+    document.getElementById('target-instr').innerText = "ЗНАЙДИ: " + catNow.toUpperCase();
+    const cont = document.getElementById('words-cont'); cont.innerHTML = '';
+    let displaySet = [{w:targetW, ok:true}]; let backgroundWords = []; 
+    
+    const bgSel = Array.from(document.querySelectorAll('input[name="bg_cats"]:checked'))
+        .map(c => c.value)
+        .filter(c => c !== catNow);
+
+    bgSel.forEach(c => { 
+        if(db[c]) { 
+            let bgData = getBackgroundWords(c); 
+            let fBg = bgData.availableBg.filter(w => w.toLowerCase() !== targetW.toLowerCase()); 
+            backgroundWords = backgroundWords.concat(fBg.map(w => ({word: w, cat: c}))); 
+        } 
+    });
+    if (backgroundWords.length === 0 && bgSel.length > 0) {
+        bgSel.forEach(c => {
+            if(db[c]) {
+                let fAll = db[c].filter(w => w.toLowerCase() !== targetW.toLowerCase());
+                backgroundWords = backgroundWords.concat(fAll.map(w => ({word: w, cat: c})));
+            }
+        });
+    }
+    let currentStepBgWords = []; let rCountVal = parseInt(document.getElementById('rCount').value) || 4;
+    while(displaySet.length < rCountVal && backgroundWords.length > 0) {
+        let rIndex = Math.floor(Math.random() * backgroundWords.length); let rObj = backgroundWords[rIndex];
+        if(!displaySet.find(x => x.w === rObj.word)) {
+            displaySet.push({w:rObj.word, ok:false}); currentStepBgWords.push(rObj.word);
+            if (!wordsSeenBackground.includes(rObj.word)) { wordsSeenBackground.push(rObj.word); }
+            markBgWordAsUsed(rObj.cat, rObj.word); 
+        }
+        backgroundWords.splice(rIndex, 1);
+    }
+    sessionProtocol.push({ step: totalTasksCounter + 1, type: isFromQueue ? "Повтор (+7)" : "Пул", target: targetW, bgWords: currentStepBgWords.join(", "), result: "Пропуск", time: 0 });
+    displaySet.sort(() => Math.random() - 0.5);
+
+    const isVoiceMode = document.getElementById('voiceToggle') && document.getElementById('voiceToggle').checked;
+
+    displaySet.forEach(o => {
+        const d = document.createElement('div'); d.className = 'word-card'; d.innerText = o.w; if(o.ok) d.id = "target-card";
+        d.onclick = () => { 
+            // При увімкненому мікрофоні («Голос») кліки та дотики до слів блокуються
+            if (isVoiceMode || isWaitingAfterError || window.isStreamStopped) return;
+            let reactionTime = Math.round(performance.now() - wordStartTime);
+            sessionProtocol[sessionProtocol.length - 1].time = reactionTime;
+            if(o.ok) { 
+                sessionProtocol[sessionProtocol.length - 1].result = "Успіх"; 
+                handleSuccessWord(); 
+            } else { 
+                stats.choiceErr++;
+                sessionProtocol[sessionProtocol.length - 1].result = "Помилка вибору"; 
+                handleProcessError(false); 
+            } 
+        };
+        cont.appendChild(d);
+    });
+    const sT = parseInt(document.getElementById('sTime').value);
+    document.getElementById('timer-runner').style.left = "0%"; wordStartTime = performance.now(); runTimer(sT, sT); 
+    startContextualListening(targetW, displaySet.map(x => x.w));
+}
+
+
+// === ЧИСТИЙ МОДУЛЬ СЛУХАННЯ LBA75 (ПАУЗИ, ОЧИЩЕННЯ ПАМ'ЯТІ, ЗЕЛЕНА ІНДИКАЦІЯ) ===
+let recEngine = null;
+let recDelayTimer = null;
+let isListeningWindowOpen = false;
+let currentExpectedWord = "";
+let lastProcessedResultIndex = 0;
+let windowDurationMs = 1500;
+
+function setMicVisualIndicator(isActive) {
+    const userCanvas = document.getElementById('canvasUser');
+    if (!userCanvas) return;
+    if (isActive) {
+        userCanvas.style.backgroundColor = "rgba(46, 204, 113, 0.25)";
+        userCanvas.style.borderColor = "#2ecc71";
+    } else {
+        userCanvas.style.backgroundColor = "#0f172a";
+        userCanvas.style.borderColor = "var(--border)";
+    }
+}
+
+function normalizeBilingualText(str) {
+    if (!str) return "";
+    return str
+        .split(/[—–-]/)[0]
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .replace(/[’ʼ`]/g, "'")
+        .toLowerCase()
+        .replace(/[^a-zа-яіїєґ'\s]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function initSpeechListening() {
+    const voiceOn = document.getElementById('voiceToggle') && document.getElementById('voiceToggle').checked;
+    const rowsCount = parseInt(document.getElementById('rCount').value) || 4;
+    const panel = document.getElementById('spectrum-panel');
+    if (!voiceOn || window.isStreamStopped) {
+        if (panel) panel.classList.add('hidden');
+        return;
+    }
+    if (panel) {
+        if (rowsCount <= 5) { panel.classList.remove('hidden'); }
+        else { panel.classList.add('hidden'); }
+    }
+
+    setMicVisualIndicator(false);
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+
+    let initialLang = 'en-GB';
+    const checkedCat = document.querySelector('input[name="cats"]:checked');
+    if (checkedCat && db[checkedCat.value] && db[checkedCat.value].length > 0) {
+        let sampleWord = db[checkedCat.value][0].split(/[—–-]/)[0];
+        if (/[а-яіїєґ]/i.test(sampleWord)) initialLang = 'uk-UA';
+    }
+
+    if (!recEngine) {
+        recEngine = new SR();
+        recEngine.lang = initialLang;
+        recEngine.continuous = true;
+        recEngine.interimResults = true;
+        recEngine.maxAlternatives = 5;
+
+        recEngine.onresult = function(event) {
+            if (!isListeningWindowOpen || window.isStreamStopped || isWaitingAfterError) return;
+            
+            let cleanTarget = normalizeBilingualText(currentExpectedWord);
+            if (!cleanTarget) return;
+
+            let minSimilarity = parseFloat(document.getElementById('strictLevel')?.value) || 0.80;
+            let isTargetMatched = false;
+            let startIdx = Math.max(event.resultIndex, lastProcessedResultIndex);
+
+            for (let r = startIdx; r < event.results.length; r++) {
+                for (let i = 0; i < event.results[r].length; i++) {
+                    let transcript = normalizeBilingualText(event.results[r][i].transcript);
+                    if (!transcript) continue;
+
+                    if (transcript === cleanTarget || transcript.includes(cleanTarget)) {
+                        isTargetMatched = true;
+                        break;
+                    }
+
+                    if (minSimilarity < 1.0) {
+                        if (calcWordSimilarity(transcript, cleanTarget) >= minSimilarity) {
+                            isTargetMatched = true;
+                            break;
+                        }
+                        let tokens = transcript.split(/\s+/);
+                        for (let t = 0; t < tokens.length; t++) {
+                            if (calcWordSimilarity(tokens[t], cleanTarget) >= minSimilarity) {
+                                isTargetMatched = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (isTargetMatched) break;
+                }
+                if (isTargetMatched) break;
+            }
+
+            lastProcessedResultIndex = event.results.length;
+
+            if (isTargetMatched) {
+                isListeningWindowOpen = false;
+                setMicVisualIndicator(false);
+                let reactionTime = Math.round(performance.now() - wordStartTime);
+                sessionProtocol[sessionProtocol.length - 1].time = reactionTime;
+                sessionProtocol[sessionProtocol.length - 1].result = "Успіх (Голос)";
+                handleSuccessWord();
+            }
+        };
+
+        recEngine.onerror = function() {};
+
+        recEngine.onend = function() {
+            lastProcessedResultIndex = 0;
+            if (!window.isStreamStopped) {
+                try { recEngine.start(); } catch(e) {}
+            }
+        };
+    } else {
+        recEngine.lang = initialLang;
+    }
+
+    isListeningWindowOpen = false;
+    lastProcessedResultIndex = 0;
+    try { recEngine.start(); } catch(e) {}
+}
+
+function stopSpeechListening() {
+    clearTimeout(recDelayTimer);
+    isListeningWindowOpen = false;
+    setMicVisualIndicator(false);
+    try { if (recEngine) recEngine.abort(); } catch(e) {}
+}
+
+function startContextualListening(expectedWord, screenWordsList) {
+    clearTimeout(recDelayTimer);
+    isListeningWindowOpen = false;
+    setMicVisualIndicator(false);
+    currentExpectedWord = expectedWord || "";
+
+    const voiceOn = document.getElementById('voiceToggle') && document.getElementById('voiceToggle').checked;
+    const rowsCount = parseInt(document.getElementById('rCount').value) || 4;
+    const panel = document.getElementById('spectrum-panel');
+    if (!voiceOn || window.isStreamStopped) {
+        if (panel) panel.classList.add('hidden');
+        return;
+    }
+    if (panel) {
+        if (rowsCount <= 5) { panel.classList.remove('hidden'); }
+        else { panel.classList.add('hidden'); }
+    }
+
+    let rawWord = (expectedWord || "").split(/[—–-]/)[0].trim();
+    let isUkrWord = /[а-яіїєґ]/i.test(rawWord);
+    let targetLang = isUkrWord ? 'uk-UA' : 'en-GB';
+
+    if (recEngine && recEngine.lang !== targetLang) {
+        recEngine.lang = targetLang;
+        try { recEngine.stop(); } catch(e) {}
+    }
+
+    let estimatedRefMs = Math.max(280, rawWord.length * 42);
+    windowDurationMs = 1500;
+    buildAndDrawReferenceWave("", estimatedRefMs, -1);
+
+    recDelayTimer = setTimeout(function() {
+        if (window.isStreamStopped || isWaitingAfterError) return;
+        isListeningWindowOpen = true;
+        setMicVisualIndicator(true);
+        const instrEl = document.getElementById('target-instr');
+        if (instrEl) instrEl.innerText = (isUkrWord ? "🐾 ЧИТАЙ УКРАЇНСЬКОЮ: " : "🎙️ ЗНАЙДИ ТА ПРОЧИТАЙ: ") + catNow.toUpperCase();
+    }, 300);
+}
+
+
+
+
+function buildAndDrawReferenceWave(text, refDurationMs, highlightProgress) {
+    const canvas = document.getElementById('canvasRef');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+    if (!text) return;
+    let rawEng = text.split(/[—–-]/)[0];
+    let clean = rawEng.toLowerCase().replace(/[^a-z\s]/g, '').trim();
+    if (!clean.length) return;
+
+    const totalSlots = 900;
+    let refWidthRatio = Math.min(0.85, refDurationMs / windowDurationMs);
+    let activeSamplesCount = Math.floor(totalSlots * refWidthRatio);
+    let samples = [];
+
+    const vowels = "aeiouy";
+    const sibilants = "szfvhx";
+    let seed = 0;
+    for (let k = 0; k < clean.length; k++) seed += clean.charCodeAt(k) * (k + 1);
+    function pseudoRand(idx) {
+        let x = Math.sin(seed + idx * 12.9898) * 43758.5453;
+        return (x - Math.floor(x)) * 2 - 1;
+    }
+
+    for (let s = 0; s < activeSamplesCount; s++) {
+        let progress = s / activeSamplesCount;
+        let charIdx = Math.min(clean.length - 1, Math.floor(progress * clean.length));
+        let localPos = (progress * clean.length) - charIdx;
+        let ch = clean[charIdx];
+
+        if (ch === ' ') {
+            samples.push(pseudoRand(s) * 0.02);
+            continue;
+        }
+
+        let env = Math.sin(Math.pow(localPos, 0.7) * Math.PI);
+        let pitchPeriod = 14 + (ch.charCodeAt(0) % 6);
+        let glottalPulse = Math.exp(-((s % pitchPeriod) / (pitchPeriod * 0.35))) * Math.sin((s % pitchPeriod) * 1.1);
+
+        let amp = 0.25, val = 0;
+        if (vowels.includes(ch)) {
+            amp = 0.88 * env;
+            val = glottalPulse * 0.85 + pseudoRand(s) * 0.15;
+        } else if (sibilants.includes(ch)) {
+            amp = 0.38 * env;
+            val = pseudoRand(s) * 0.9;
+        } else {
+            amp = 0.52 * Math.pow(env, 3);
+            val = glottalPulse * 0.5 + pseudoRand(s) * 0.5;
+        }
+        samples.push(Math.max(-1, Math.min(1, val * amp)));
+    }
+
+    drawHighResOscillogram(canvas, samples, totalSlots, "#38bdf8", "#f1c40f", highlightProgress);
+}
+
+function animateReferenceSpeech(word) {
+    let rawEng = (word || "").split(/[—–-]/)[0].trim();
+    let refMs = Math.max(280, rawEng.length * 42);
+    let start = performance.now();
+    function step(now) {
+        let p = Math.min(1, (now - start) / refMs);
+        buildAndDrawReferenceWave(word, refMs, p);
+        if (p < 1) requestAnimationFrame(step);
+        else setTimeout(() => buildAndDrawReferenceWave(word, refMs, -1), 300);
+    }
+    requestAnimationFrame(step);
+}
+
+function drawHighResOscillogram(canvas, samples, totalSlots, colorMain, colorHighlight, highlightRatio) {
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const midY = h / 2;
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.strokeStyle = "rgba(255,255,255,0.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+
+    if (!samples || samples.length === 0) return;
+
+    let stepX = (w - 16) / totalSlots;
+    ctx.lineWidth = 1.15;
+
+    for (let i = 0; i < samples.length; i++) {
+        let x = 8 + i * stepX;
+        let val = samples[i];
+        let y = midY - val * (midY - 3);
+        let pct = i / samples.length;
+
+        if (i === 0) {
+            ctx.beginPath();
+            ctx.strokeStyle = (highlightRatio >= 0 && pct <= highlightRatio) ? colorHighlight : colorMain;
+            ctx.moveTo(x, y);
+        } else {
+            if (highlightRatio >= 0 && pct > highlightRatio && ((i - 1) / samples.length) <= highlightRatio) {
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.strokeStyle = colorMain;
+                ctx.moveTo(8 + (i - 1) * stepX, midY - samples[i - 1] * (midY - 3));
+            }
+            ctx.lineTo(x, y);
+        }
+    }
+    ctx.stroke();
+}
+
+
+function handleSuccessWord() {
+    clearTimeout(pT); stats.ok++;
+    let cleanTarget = targetW.toLowerCase().trim();
+    
+    // Якщо слово було у СЛОВНИКУ складних слів — фіксуємо успішне засвоєння
+    if (userDifficult[catNow] && userDifficult[catNow][cleanTarget]) {
+        let entry = userDifficult[catNow][cleanTarget];
+        if (typeof entry === 'object') {
+            let currentSess = userCatSessions[catNow] || 1;
+            // Видаляємо поточний сеанс із графіка повторень (1-й, 3-й, 7-й)
+            if (entry.dueSessions) {
+                entry.dueSessions = entry.dueSessions.filter(s => s > currentSess);
+            }
+            // Якщо всі заплановані сеанси пройдено без помилок — автоматично видаляємо слово зі словника
+            if (!entry.dueSessions || entry.dueSessions.length === 0) {
+                delete userDifficult[catNow][cleanTarget];
+            }
+        } else {
+            delete userDifficult[catNow][cleanTarget];
+        }
+    }
+
+    if (db[catNow] && db[catNow].length > 500) {
+        if (!userLearned[catNow]) { userLearned[catNow] = []; }
+        if (!userLearned[catNow].includes(cleanTarget)) { userLearned[catNow].push(cleanTarget); }
+    }
+    saveUserFolder(); upUI(); next();
+}
+
+
+
+
+
+function runTimer(total, green) {
+    clearTimeout(pT); 
+    wordStartTime = performance.now(); 
+    let msTotal = total * 1000; 
+
+    pT = setTimeout(function() {
+        if (isWaitingAfterError) return;
+        stats.skip++; 
+        sessionProtocol[sessionProtocol.length - 1].result = "Пропуск (Таймаут)"; 
+        sessionProtocol[sessionProtocol.length - 1].time = msTotal;
+        handleProcessError(true); 
+    }, msTotal);
+}
+
+function addWordToDifficult(word, reason) {
+    let cleanWord = word.toLowerCase().trim();
+    if (!userDifficult[catNow]) { userDifficult[catNow] = {}; }
+    let currentSess = userCatSessions[catNow] || 1;
+    
+    userDifficult[catNow][cleanWord] = {
+        original: word.trim(),
+        reason: reason,
+        addedDate: new Date().toLocaleDateString(),
+        dueSessions: [currentSess + 1, currentSess + 3, currentSess + 7]
+    };
+
+    if (!sessionDifficultList.some(w => w.toLowerCase() === cleanWord)) {
+        sessionDifficultList.push(word.trim());
+    }
+}
+
+function planDelayedWord(word) {
+    let cleanWord = word.toString().trim();
+    let key = cleanWord.toLowerCase();
+    sessionWordFails[key] = (sessionWordFails[key] || 0) + 1;
+
+    // Після другої хибної спроби у сеансі слово записується до складних і більше не повторюється у цьому сеансі
+    if (sessionWordFails[key] >= 2) {
+        return;
+    }
+
+    if (!delayedQueue.some(q => q.word.toLowerCase() === key)) {
+        delayedQueue.push({ word: cleanWord, triggerStep: totalTasksCounter + 7 });
+    }
+}
+
+function handleProcessError(isSkip = false) {
+    clearTimeout(pT); isWaitingAfterError = true; isListeningWindowOpen = false;
+    if (typeof setMicVisualIndicator === 'function') setMicVisualIndicator(false);
+    beep(250, 0.15); setTimeout(function() { beep(200, 0.2); }, 150); 
+    if (!isSkip) { stats.err++; }
+    
+    let rawTarget = (targetW || "").split(/[—–-]/)[0].trim();
+    let isUkr = /[а-яіїєґ]/i.test(rawTarget);
+    if (!isUkr) {
+        setTimeout(function() { 
+            try { if ('speechSynthesis' in window) window.speechSynthesis.resume(); } catch(e) {}
+            speakEnglishBaritone(rawTarget); 
+            animateReferenceSpeech(rawTarget); 
+        }, 350);
+    }
+
+    addWordToDifficult(targetW, isSkip ? "Пропуск" : "Помилка");
+    planDelayedWord(targetW); saveUserFolder(); upUI();
+    const card = document.getElementById('target-card'); if(card) card.classList.add('highlight-target');
+    setTimeout(function() { if(card) card.classList.remove('highlight-target'); next(); }, 2000);
+}
+
+function sendToVocabularyActive() {
+    if (isWaitingAfterError || !targetW) return;
+    clearTimeout(pT); isWaitingAfterError = true; isListeningWindowOpen = false; stats.skip++;
+    if (typeof setMicVisualIndicator === 'function') setMicVisualIndicator(false);
+    
+    let rawTarget = (targetW || "").split(/[—–-]/)[0].trim();
+    let isUkr = /[а-яіїєґ]/i.test(rawTarget);
+    if (!isUkr) {
+        setTimeout(function() { 
+            try { if ('speechSynthesis' in window) window.speechSynthesis.resume(); } catch(e) {}
+            speakEnglishBaritone(rawTarget); 
+            animateReferenceSpeech(rawTarget); 
+        }, 150);
+    }
+
+    sessionProtocol[sessionProtocol.length - 1].result = "У Словник складних"; 
+    sessionProtocol[sessionProtocol.length - 1].time = Math.round(performance.now() - wordStartTime);
+    
+    addWordToDifficult(targetW, "Позначено учнем");
+    planDelayedWord(targetW); saveUserFolder(); upUI();
+    const card = document.getElementById('target-card'); if(card) card.classList.add('highlight-target');
+    setTimeout(function() { if(card) card.classList.remove('highlight-target'); next(); }, 1500);
+}
+
+
+
+
+
+function shuffleArray(arr) {
+    let a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function finishTrainingSession() {
+    window.isStreamStopped = true;
+    stopSpeechListening();
+
+    clearInterval(gT); clearTimeout(pT); 
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {}
+    setTimeout(function() { try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {} }, 150);
+
+    
+    if (sessionProtocol.length > 0 && sessionProtocol[sessionProtocol.length - 1].time === 0) {
+        sessionProtocol.pop();
+    }
+
+    document.getElementById('game').classList.add('hidden');
+
+    totalTestScreens = (trainingDurationSetting <= 200) ? 4 : 6; currentScreenIndex = 0;
+    allMemoryTestWords = []; focusTestResults = []; peripheralTestResults = [];
+    let focusHalf = totalTestScreens / 2; 
+
+    // 1. Формуємо та чесно перемішуємо пул для ФОКУСУ уваги
+    let focusPool = [];
+    let seenTargetSample = shuffleArray(wordsSeenTarget);
+    let allRelevant = db[catNow] || [];
+    let unseenRelevant = shuffleArray(allRelevant.filter(function(w) { 
+        return !wordsSeenTarget.includes(w) && !wordsSeenBackground.includes(w); 
+    }));
+    for (let i = 0; i < focusHalf * 10; i++) {
+        if (i % 2 === 0 && seenTargetSample.length > 0) { focusPool.push({ word: seenTargetSample.pop(), wasPresent: true, mode: "focus" }); } 
+        else if (unseenRelevant.length > 0) { focusPool.push({ word: unseenRelevant.pop(), wasPresent: false, mode: "focus" }); } 
+        else if (seenTargetSample.length > 0) { focusPool.push({ word: seenTargetSample.pop(), wasPresent: true, mode: "focus" }); }
+    }
+    for (let s = 0; s < focusHalf; s++) {
+        let chunk = shuffleArray(focusPool.slice(s * 10, (s + 1) * 10)); 
+        allMemoryTestWords = allMemoryTestWords.concat(chunk);
+    }
+
+    // 2. Формуємо та чесно перемішуємо пул для ПЕРИФЕРІЇ уваги
+    let bgPool = []; 
+    let seenBgSample = shuffleArray(wordsSeenBackground);
+    let checkedBgCats = Array.from(document.querySelectorAll('input[name="bg_cats"]:checked')).map(function(c) { return c.value; });
+    let nonRelevantPure = [];
+    checkedBgCats.forEach(function(c) { if (db[c]) nonRelevantPure = nonRelevantPure.concat(db[c]); });
+    nonRelevantPure = shuffleArray(nonRelevantPure.filter(function(w) { 
+        return !wordsSeenTarget.includes(w) && !wordsSeenBackground.includes(w); 
+    }));
+    for (let i = 0; i < focusHalf * 10; i++) {
+        if (i % 2 === 0 && seenBgSample.length > 0) { bgPool.push({ word: seenBgSample.pop(), wasPresent: true, mode: "peripheral" }); } 
+        else if (nonRelevantPure.length > 0) { bgPool.push({ word: nonRelevantPure.pop(), wasPresent: false, mode: "peripheral" }); } 
+        else if (seenBgSample.length > 0) { bgPool.push({ word: seenBgSample.pop(), wasPresent: true, mode: "peripheral" }); }
+    }
+    for (let s = 0; s < focusHalf; s++) {
+        let chunk = shuffleArray(bgPool.slice(s * 10, (s + 1) * 10)); 
+        allMemoryTestWords = allMemoryTestWords.concat(chunk);
+    }
+
+    if (allMemoryTestWords.length < 10) { endAll(); return; }
+    document.getElementById('test-screen').classList.remove('hidden'); renderTestScreen();
+}
+
+
+
+let isProcessingTestAnswer = false; // Запобіжник від подвійного спрацьовування таймерів
+
+function renderTestScreen() {
+    clearTimeout(testTimer);
+    isProcessingTestAnswer = false;
+    let screenStartIdx = currentScreenIndex * 10;
+    currentScreenWords = allMemoryTestWords.slice(screenStartIdx, screenStartIdx + 10);
+    if (currentScreenWords.length < 10) { endAll(); return; }
+    
+    currentTestMode = currentScreenWords[0].mode; 
+    currentWordIndexInScreen = 0;
+
+
+
+    
+    document.getElementById('test-screen-counter').innerText = 'Екран ' + (currentScreenIndex + 1) + ' з ' + totalTestScreens;
+      const screenEl = document.getElementById('test-screen');
+    if (currentTestMode === "focus") {
+        document.getElementById('test-title').innerText = "Чи були ці релевантні слова у попередньому сеансі?";
+        screenEl.style.border = "15px solid #27ae60";
+    } else {
+        document.getElementById('test-title').innerText = "Чи були ці нерелевантні слова у попередньому сеансі?";
+        screenEl.style.border = "15px solid #f1c40f";
+    }
+
+    
+    const grid = document.getElementById('test-grid'); grid.innerHTML = "";
+    currentScreenWords.forEach((item, idx) => {
+        const row = document.createElement('div'); row.id = 'test-row-' + idx;
+        row.className = 'test-row ' + (currentTestMode === "focus" ? "row-relevant": "row-peripheral");
+        row.innerText = item.word; grid.appendChild(row);
+    });
+    activateWordInScreen();
+}
+
+function activateWordInScreen() {
+    clearTimeout(testTimer);
+    isProcessingTestAnswer = false; // Знімаємо блокування для нового рядка
+
+    for (let i = 0; i < 10; i++) {
+        const r = document.getElementById('test-row-' + i); if (r) r.classList.remove('row-active');
+    }
+    
+    // Жорстка перевірка: якщо пройшли 10 слів екрана — перемикаємо екран або завершуємо тест
+    if (currentWordIndexInScreen >= 10) {
+        currentScreenIndex++;
+        if (currentScreenIndex >= totalTestScreens) { 
+            endAll(); 
+        } else { 
+            renderTestScreen(); 
+        }
+        return;
+    }
+    
+    const activeRow = document.getElementById('test-row-' + currentWordIndexInScreen);
+    if (activeRow) { 
+        activeRow.classList.add('row-active'); 
+        speakEnglishBaritone(currentScreenWords[currentWordIndexInScreen].word);
+    }
+    testWordStartTime = performance.now();
+    testTimer = setTimeout(() => { processTestAnswer(3, true); }, 5000);
+}
+
+function pressTestButton(choice) { 
+    if (isProcessingTestAnswer) return; // Ігноруємо випадкові подвійні натискання
+    processTestAnswer(choice, false); 
+}
+
+function processTestAnswer(choice, isTimeout = false) {
+    // Якщо відповідь вже обробляється або вийшли за межі 10 слів — зупиняємо виконання
+    if (isProcessingTestAnswer || currentWordIndexInScreen >= 10) return;
+    isProcessingTestAnswer = true; 
+    clearTimeout(testTimer);
+
+    let reactionTime = isTimeout ? 5000 : Math.round(performance.now() - testWordStartTime);
+    let currentItem = currentScreenWords[currentWordIndexInScreen];
+    if (!currentItem) { endAll(); return; } // Додатковий захист
+
+    let evaluation = "не пам'ятає";
+    if (!isTimeout && choice === 1) { evaluation = currentItem.wasPresent ? "вірно" : "не вірно"; } 
+    else if (!isTimeout && choice === 2) { evaluation = !currentItem.wasPresent ? "вірно" : "не вірно"; }
+    
+    const activeRow = document.getElementById('test-row-' + currentWordIndexInScreen);
+    if (activeRow) {
+        activeRow.classList.remove('row-active');
+        if (evaluation === "вірно") activeRow.classList.add('ans-correct');
+        else if (evaluation === "не вірно") activeRow.classList.add('ans-wrong');
+        else activeRow.classList.add('ans-dontknow');
+    }
+    
+    let record = { word: currentItem.word, wasPresent: currentItem.wasPresent, userAnswer: choice, status: evaluation, time: reactionTime };
+    if (currentTestMode === "focus") { focusTestResults.push(record); } else { peripheralTestResults.push(record); }
+    
+    currentWordIndexInScreen++;
+    setTimeout(() => { activateWordInScreen(); }, 250);
+}
+
+//8
+
+function generateMemoryAnalyticsHTML(title, records) {
+    let statsTemplate = function() { return { count: 0, v_count: 0, v_time: 0, nv_count: 0, nv_time: 0, np_count: 0, np_time: 0 }; };
+    let presentData = statsTemplate(); let absentData = statsTemplate();
+    records.forEach(function(r) {
+        let data = r.wasPresent ? presentData : absentData; data.count++;
+        if (r.status === "вірно") { data.v_count++; data.v_time += r.time; }
+        else if (r.status === "не вірно") { data.nv_count++; data.nv_time += r.time; }
+        else { data.np_count++; data.np_time += r.time; }
+    });
+    let avg = function(total, count) { return count > 0 ? Math.round(total / count) + " мс" : "-"; };
+    return '<div class="stat-block">' +
+        '<div class="stat-title">' + title + '</div>' +
+        '<table style="margin-top:5px; margin-bottom:10px;">' +
+            '<tr><th>Категорія слів</th><th>Метрика</th><th>Вірно (✅)</th><th>Не вірно (❌)</th><th>Не пам\'ятаю (⏳)</th></tr>' +
+            '<tr>' +
+                /* 🔥 ВИПРАВЛЕНО ЗБІЙ: Прибрано світле тло комірки, задано чіткий світлий колір для назви категорії */
+                '<td rowspan="2" style="font-weight:bold; color:#5dade2; border-right:1px solid #444;">МІСТИЛИСЯ у сеансі</td>' +
+                '<td>Кількість слів (Всього: ' + presentData.count + ')</td><td><b>' + presentData.v_count + '</b></td><td><b>' + presentData.nv_count + '</b></td><td><b>' + presentData.np_count + '</b></td>' +
+            '</tr>' +
+            '<tr><td>Сер. час відповіді</td><td>' + avg(presentData.v_time, presentData.v_count) + '</td><td>' + avg(presentData.nv_time, presentData.nv_count) + '</td><td>' + avg(presentData.np_time, presentData.np_count) + '</td></tr>' +
+            '<tr>' +
+                /* 🔥 ВИПРАВЛЕНО ЗБІЙ: Прибрано світле тло комірки, задано чіткий світлий колір для назви категорії */
+                '<td rowspan="2" style="font-weight:bold; color:#5dade2; border-right:1px solid #444;">НЕ ЗУСТРІЧАЛИСЯ</td>' +
+                '<td>Кількість слів (Всього: ' + absentData.count + ')</td><td><b>' + absentData.v_count + '</b></td><td><b>' + absentData.nv_count + '</b></td><td><b>' + absentData.np_count + '</b></td>' +
+            '</tr>' +
+            '<tr><td>Сер. час відповіді</td><td>' + avg(absentData.v_time, absentData.v_count) + '</td><td>' + avg(absentData.nv_time, absentData.nv_count) + '</td><td>' + avg(absentData.np_time, absentData.np_count) + '</td></tr>' +
+        '</table>' +
+    '</div>';
+}
+
+function exportDictionary() {
+    if (!currentUser) return;
+    let now = new Date();
+    let timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    let fileContent = "==========================================================================\n";
+    fileContent += "  ПЕРСОНАЛЬНИЙ СЛОВНИК СКЛАДНИХ СЛІВ\n";
+    fileContent += "  Учень: " + currentUser.toUpperCase() + " | Дата: " + now.toLocaleDateString() + " | Час: " + timeStr + "\n";
+    fileContent += "==========================================================================\n\n";
+
+
+    fileContent += "📊 ПРОГРЕС ПО КАТЕГОРІЯХ (Вивчено / Складних / Всього):\n";
+    fileContent += "--------------------------------------------------------------------------\n";
+    let allCats = Object.keys(db);
+    if (allCats.length === 0) {
+        fileContent += "Завантажених словників немає.\n";
+    } else {
+        let maxCatLen = Math.max(...allCats.map(c => c.length), 25);
+        
+        allCats.forEach(c => {
+            let total = db[c].length;
+            let learned = userLearned[c] ? userLearned[c].length : 0;
+            let diffCount = userDifficult[c] ? Object.keys(userDifficult[c]).length : 0;
+            
+            let colName = ("• " + c + ":").padEnd(maxCatLen + 4, " ");
+            let colLearned = ("вивчено " + learned).padEnd(14, " ");
+            let colDiff = ("| складних " + diffCount).padEnd(16, " ");
+            let colTotal = "| всього " + total;
+            
+            fileContent += colName + colLearned + colDiff + colTotal + "\n";
+        });
+    }
+    fileContent += "\n==========================================================================\n";
+    fileContent += "⚠️ СЛОВА ДЛЯ ПОВТОРЕННЯ УЧНЯ " + currentUser.toUpperCase() + ":\n";
+    fileContent += "==========================================================================\n\n";
+
+    let hasData = false;
+    Object.keys(userDifficult).forEach(function(cat) {
+        if (!db[cat]) return;
+        let words = Object.keys(userDifficult[cat]);
+        if (words.length > 0) {
+            hasData = true;
+            fileContent += "[КАТЕГОРІЯ: " + cat + "]\n";
+            words.forEach(function(wKey) {
+                let item = userDifficult[cat][wKey];
+                let origWord = (typeof item === 'object' && item.original) ? item.original : wKey;
+                let reason = (typeof item === 'object' && item.reason) ? item.reason : "Помилка";
+                fileContent += origWord + "  # (" + reason + ")\n";
+            });
+            fileContent += "\n";
+        }
+    });
+
+    if (!hasData) {
+        fileContent += "Наразі словник складних слів порожній.\n";
+    }
+
+    const blob = new Blob([fileContent], { type: "text/plain;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = currentUser.toLowerCase() + "_skladni_slova.txt";
+    link.click();
+}
+
+function importEditedDictionary(input) {
+    const file = input.files;
+    if (!file || !currentUser) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const lines = e.target.result.split(/[\r\n]+/);
+        let newDifficult = {};
+        let currentCat = "";
+        let count = 0;
+
+        lines.forEach(line => {
+            let trimmed = line.trim();
+            if (!trimmed || trimmed.startsWith("=") || trimmed.startsWith("-") || trimmed.startsWith("📊") || trimmed.startsWith("⚠️") || trimmed.startsWith("•") || trimmed.startsWith("Учень:") || trimmed.startsWith("ПЕРСОНАЛЬНИЙ")) return;
+            
+            let catMatch = trimmed.match(/^\[КАТЕГОРІЯ:\s*(.+?)\]$/i);
+            if (catMatch) {
+                currentCat = catMatch.trim();
+                if (!newDifficult[currentCat]) newDifficult[currentCat] = {};
+                return;
+            }
+
+            if (currentCat) {
+                let wordPart = trimmed.split("#").trim();
+                if (wordPart.length > 0) {
+                    let cleanKey = wordPart.toLowerCase();
+                    let oldEntry = (userDifficult[currentCat] && userDifficult[currentCat][cleanKey]) ? userDifficult[currentCat][cleanKey] : null;
+                    let currentSess = userCatSessions[currentCat] || 1;
+                    newDifficult[currentCat][cleanKey] = (typeof oldEntry === 'object' && oldEntry !== null) ? oldEntry : {
+                        original: wordPart,
+                        reason: "Після редагування",
+                        addedDate: new Date().toLocaleDateString(),
+                        dueSessions: [currentSess + 1, currentSess + 3, currentSess + 7]
+                    };
+                    count++;
+                }
+            }
+        });
+
+        userDifficult = newDifficult;
+        saveUserFolder();
+        alert("Словник складних слів учня " + currentUser + " оновлено! Залишено слів: " + count);
+        input.value = "";
+    };
+    reader.readAsText(file, "UTF-8");
+}
+
+function upUI() { 
+    document.getElementById('cnt-ok').innerText = stats.ok; 
+    document.getElementById('cnt-err').innerText = stats.err; 
+    document.getElementById('cnt-skip').innerText = stats.skip; 
+}
+
+function unlockResultsAndSave() {
+    saveRollingDifficultBackup();
+    document.getElementById('pre-results-gate').classList.add('hidden');
+    document.getElementById('final-stats').classList.remove('hidden');
+}
+
+
+function padZ(num, size) {
+    let s = String(num || 0);
+    while (s.length < size) s = "0" + s;
+    return s;
+}
+
+function calcMemMetrics(records) {
+    let res = { pOk: 0, pOkT: 0, pErr: 0, pErrT: 0, pSkip: 0, aOk: 0, aOkT: 0, aErr: 0, aErrT: 0, aSkip: 0, failPct: "0.0%" };
+    let pOkSum = 0, pErrSum = 0, aOkSum = 0, aErrSum = 0;
+    records.forEach(r => {
+        if (r.wasPresent) {
+            if (r.status === "вірно") { res.pOk++; pOkSum += r.time; }
+            else if (r.status === "не вірно") { res.pErr++; pErrSum += r.time; }
+            else { res.pSkip++; }
+        } else {
+            if (r.status === "вірно") { res.aOk++; aOkSum += r.time; }
+            else if (r.status === "не вірно") { res.aErr++; aErrSum += r.time; }
+            else { res.aSkip++; }
+        }
+    });
+    res.pOkT = res.pOk > 0 ? Math.round(pOkSum / res.pOk) : 0;
+    res.pErrT = res.pErr > 0 ? Math.round(pErrSum / res.pErr) : 0;
+    res.aOkT = res.aOk > 0 ? Math.round(aOkSum / res.aOk) : 0;
+    res.aErrT = res.aErr > 0 ? Math.round(aErrSum / res.aErr) : 0;
+
+    let totalAns = records.length;
+    let totalFails = res.pErr + res.pSkip + res.aErr + res.aSkip;
+    res.failPct = totalAns > 0 ? ((totalFails / totalAns) * 100).toFixed(1) + "%" : "0.0%";
+    return res;
+}
+
+function exportArchiveCSV() {
+    if (!currentUser) return;
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) {}
+    if (!history.length) return alert("Архів учня порожній.");
+
+    let csv = "\uFEFF"; // BOM для коректного відображення кирилиці та значків в Excel
+
+    // 1-й рядок шапки: Головні секції (33 стовпчики)
+    let row1 = [
+        "ЗАГАЛЬНІ ДАНІ", "", "", "",
+        "ПОТІК ЗАВДАНЬ (СТРІМ)", "", "", "", "", "", "",
+        "ПАМ'ЯТЬ У ФОКУСІ (РЕЛЕВАНТНІ)", "", "", "", "", "", "", "", "", "", "",
+        "ПАМ'ЯТЬ НА ПЕРИФЕРІЇ (ФОНОВІ)", "", "", "", "", "", "", "", "", "", ""
+    ];
+
+    // 2-й рядок шапки: Підгрупи
+    let row2 = [
+        "", "", "", "",
+        "", "", "", "", "", "", "",
+        "Наявні у сеансі", "", "", "", "",
+        "Відсутні у сеансі", "", "", "", "",
+        "Хиба",
+        "Наявні у сеансі", "", "", "", "",
+        "Відсутні у сеансі", "", "", "", "",
+        "Хиба"
+    ];
+
+    // 3-й рядок шапки: Конкретні 33 колонки зі значками
+    let row3 = [
+        "Дата", "Час", "Словник", "Lines",
+        "Num", "✅", "МС", "❌", "МС", "⏳", "%❌⏳",
+        "✅", "МС", "❌", "МС", "⏳",
+        "✅", "МС", "❌", "МС", "⏳",
+        "%❌⏳",
+        "✅", "МС", "❌", "МС", "⏳",
+        "✅", "МС", "❌", "МС", "⏳",
+        "%❌⏳"
+    ];
+
+    csv += row1.join(";") + "\n";
+    csv += row2.join(";") + "\n";
+    csv += row3.join(";") + "\n";
+
+    history.slice().reverse().forEach(h => {
+        let f = h.f || { pOk:0, pOkT:0, pErr:0, pErrT:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aErrT:0, aSkip:0, failPct:"-" };
+        let p = h.p || { pOk:0, pOkT:0, pErr:0, pErrT:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aErrT:0, aSkip:0, failPct:"-" };
+        let shortCat = (h.cat || "").slice(0, 12);
+        let row = [
+            h.d, h.t, shortCat, h.rows, h.total, h.ok, h.okT || 0, h.err, h.errT || 0, h.skip, h.stFail || "0.0%",
+            f.pOk, f.pOkT, f.pErr, f.pErrT, f.pSkip, f.aOk, f.aOkT, f.aErr, f.aErrT, f.aSkip, f.failPct,
+            p.pOk, p.pOkT, p.pErr, p.pErrT, p.pSkip, p.aOk, p.aOkT, p.aErr, p.aErrT, p.aSkip, p.failPct
+        ];
+        csv += row.join(";") + "\n";
+    });
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = currentUser.toLowerCase() + "_archive_sessions.csv";
+    link.click();
+}
+
+function endAll() {
+    clearTimeout(testTimer);
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {}
+    document.getElementById('test-screen').classList.add('hidden');
+    document.getElementById('pre-results-gate').classList.remove('hidden');
+
+    let strictRaw = document.getElementById('strictLevel') ? parseFloat(document.getElementById('strictLevel').value) : 0.80;
+    let strictPctText = Math.round(strictRaw * 100) + "%";
+    let modeMark = (document.getElementById('voiceToggle') && document.getElementById('voiceToggle').checked) ? "Г" : "Д";
+
+    document.getElementById('res-user-name').innerText = currentUser + " (Режим: " + modeMark + ", Рівень: " + strictPctText + ")";
+
+    let okTimeSum = 0, okTimeCnt = 0;
+    sessionProtocol.forEach(function(p) {
+        let isSuccess = p.result && p.result.startsWith("Успіх");
+        if (isSuccess && p.time > 0) { okTimeSum += p.time; okTimeCnt++; }
+    });
+
+    let now = new Date();
+    let dd = padZ(now.getDate(), 2) + "." + padZ(now.getMonth() + 1, 2) + "." + String(now.getFullYear()).slice(-2);
+    let tt = padZ(now.getHours(), 2) + ":" + padZ(now.getMinutes(), 2);
+
+    // Показники Таблиці 1 (Потік слів)
+    let totalTasks = stats.ok + stats.err + stats.skip;
+    let avgOkT = okTimeCnt > 0 ? Math.round(okTimeSum / okTimeCnt) : 0;
+    let choiceErrCnt = stats.choiceErr || 0;
+    // Похибки = пропуски + погана вимова (загальні невдалі відповіді за вирахуванням помилок вибору фону)
+    let pronunAndSkipErr = Math.max(0, (stats.err - choiceErrCnt) + stats.skip);
+    let pohPct = totalTasks > 0 ? ((pronunAndSkipErr / totalTasks) * 100).toFixed(1) + "%" : "0.0%";
+    let choicePct = stats.ok > 0 ? ((choiceErrCnt / stats.ok) * 100).toFixed(1) + "%" : "0.0%";
+
+    let fMetrics = calcMemMetrics(focusTestResults);
+    let pMetrics = calcMemMetrics(peripheralTestResults);
+
+    let entry = {
+        d: dd, t: tt, cat: catNow, mode: modeMark, rows: document.getElementById('rCount').value, strict: strictPctText,
+        total: totalTasks, ok: stats.ok, okT: avgOkT, poh: pronunAndSkipErr, pohPct: pohPct,
+        chErr: choiceErrCnt, chPct: choicePct,
+        err: stats.err, skip: stats.skip,
+        f: fMetrics, p: pMetrics
+    };
+
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) { history = []; }
+    history.push(entry);
+    try { localStorage.setItem('chicom_history_' + currentUser, JSON.stringify(history)); } catch(e) {}
+
+    let last10 = history.slice(-10).reverse();
+
+    // === ТАБЛИЦЯ 1: ПОТІК СЛІВ (12 стовпчиків) ===
+    let t1HTML = '<table class="compact-stat-tbl"><thead><tr>' +
+        '<th>Дата</th><th>Час</th><th>Словник</th><th>г/д</th><th>Р</th><th>Всього</th>' +
+        '<th>✅</th><th>МС</th><th>Похибки</th><th>% Пох.</th><th>Пом.<br>виб.</th><th>% Виб.</th>' +
+        '</tr></thead><tbody>';
+
+    last10.forEach(function(h) {
+        let shortCat = (h.cat || "").slice(0, 10);
+        let hPoh = (h.poh !== undefined) ? h.poh : ((h.err || 0) + (h.skip || 0));
+        let hPohPct = h.pohPct || (h.total > 0 ? ((hPoh / h.total) * 100).toFixed(1) + "%" : "0.0%");
+        let hCh = h.chErr || 0;
+        let hChPct = h.chPct || (h.ok > 0 ? ((hCh / h.ok) * 100).toFixed(1) + "%" : "0.0%");
+
+        t1HTML += '<tr>' +
+            '<td>' + h.d + '</td>' +
+            '<td>' + h.t + '</td>' +
+            '<td style="text-align:left;">' + shortCat + '</td>' +
+            '<td><b>' + (h.mode || "-") + '</b></td>' +
+            '<td>' + h.rows + '</td>' +
+            '<td><b>' + h.total + '</b></td>' +
+            '<td style="color:#27ae60; font-weight:bold;">' + h.ok + '</td>' +
+            '<td>' + (h.okT || 0) + '</td>' +
+            '<td style="color:#e74c3c; font-weight:bold;">' + hPoh + '</td>' +
+            '<td>' + hPohPct + '</td>' +
+            '<td style="color:#e67e22; font-weight:bold;">' + hCh + '</td>' +
+            '<td>' + hChPct + '</td>' +
+        '</tr>';
+    });
+    t1HTML += '</tbody></table>';
+    document.getElementById('tableStreamContainer').innerHTML = t1HTML;
+
+    // === ТАБЛИЦІ 2 ТА 3: ПАМ'ЯТЬ У ФОКУСІ ТА НА ПЕРИФЕРІЇ (15 стовпчиків) ===
+    function buildMemTableHTML(isFocus) {
+        let html = '<table class="compact-stat-tbl"><thead>' +
+            '<tr>' +
+                '<th rowspan="2">Дата</th><th rowspan="2">Час</th><th rowspan="2">Словник</th>' +
+                '<th rowspan="2">г/д</th><th rowspan="2">Р</th><th rowspan="2">Всього</th><th rowspan="2">% Зап.</th>' +
+                '<th colspan="4">Наявні у сеансі</th>' +
+                '<th colspan="4">Відсутні у сеансі</th>' +
+            '</tr>' +
+            '<tr>' +
+                '<th>✅</th><th>МС</th><th>❌</th><th>❓</th>' +
+                '<th>✅</th><th>МС</th><th>❌</th><th>❓</th>' +
+            '</tr></thead><tbody>';
+
+        last10.forEach(function(h) {
+            let m = isFocus ? h.f : h.p;
+            let shortCat = (h.cat || "").slice(0, 10);
+            if (!m || ((m.pOk + m.pErr + m.pSkip + m.aOk + m.aErr + m.aSkip) === 0)) {
+                html += '<tr><td>' + h.d + '</td><td>' + h.t + '</td><td style="text-align:left;">' + shortCat + '</td>' +
+                    '<td>' + (h.mode || "-") + '</td><td>' + h.rows + '</td><td colspan="10" style="opacity:0.6;">Тест не проводився</td></tr>';
+                return;
+            }
+            let mTotal = m.pOk + m.pErr + m.pSkip + m.aOk + m.aErr + m.aSkip;
+            let mOkTotal = m.pOk + m.aOk;
+            let zapPct = mTotal > 0 ? ((mOkTotal / mTotal) * 100).toFixed(1) + "%" : "0.0%";
+
+            html += '<tr>' +
+                '<td>' + h.d + '</td>' +
+                '<td>' + h.t + '</td>' +
+                '<td style="text-align:left;">' + shortCat + '</td>' +
+                '<td><b>' + (h.mode || "-") + '</b></td>' +
+                '<td>' + h.rows + '</td>' +
+                '<td><b>' + mTotal + '</b></td>' +
+                '<td style="color:#27ae60; font-weight:bold;">' + zapPct + '</td>' +
+                '<td style="color:#27ae60; font-weight:bold;">' + m.pOk + '</td>' +
+                '<td>' + (m.pOkT || 0) + '</td>' +
+                '<td style="color:#e74c3c;">' + m.pErr + '</td>' +
+                '<td style="color:#e67e22;">' + m.pSkip + '</td>' +
+                '<td style="color:#27ae60; font-weight:bold;">' + m.aOk + '</td>' +
+                '<td>' + (m.aOkT || 0) + '</td>' +
+                '<td style="color:#e74c3c;">' + m.aErr + '</td>' +
+                '<td style="color:#e67e22;">' + m.aSkip + '</td>' +
+            '</tr>';
+        });
+        html += '</tbody></table>';
+        return html;
+    }
+
+    document.getElementById('tableFocusContainer').innerHTML = buildMemTableHTML(true);
+    document.getElementById('tablePeriphContainer').innerHTML = buildMemTableHTML(false);
+
+    // === ТАБЛИЦЯ 4: СКЛАДНІ СЛОВА ПОТОЧНОГО СЕАНСУ (в одну колонку) ===
+    let t4HTML = '<table style="width:100%; border-collapse:collapse; font-size:14px;">' +
+        '<thead><tr style="background:var(--box-bg); color:var(--box-text);"><th style="padding:6px 10px; text-align:left;">Слово (пропущене або з помилкою у цьому сеансі)</th></tr></thead><tbody>';
+    if (sessionDifficultList.length === 0) {
+        t4HTML += '<tr><td style="padding:8px 10px; color:#27ae60; font-weight:bold;">✅ У цьому сеансі складних слів не зафіксовано!</td></tr>';
+    } else {
+        sessionDifficultList.forEach(function(w) {
+            t4HTML += '<tr><td style="padding:6px 10px; border-bottom:1px solid var(--border); text-align:left;"><b>' + w + '</b></td></tr>';
+        });
+    }
+    t4HTML += '</tbody></table>';
+    document.getElementById('tableSessionDiffContainer').innerHTML = t4HTML;
+}
+
+function exportArchiveCSV() {
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) { history = []; }
+    if (!history.length) return alert("Архів порожній!");
+
+    let csvRows = [];
+    csvRows.push(["Дата", "Час", "Словник", "Режим (г/д)", "Рядки", "Рівень", "Всього", "Успіх", "МС успіх", "Похибки", "% Похибок", "Помилки вибору", "% Вибору", "Фокус Наявні Успіх", "Фокус Наявні МС", "Фокус Наявні Помилка", "Фокус Наявні Не пам'ятаю", "Фокус Відсутні Успіх", "Фокус Відсутні МС", "Фокус Відсутні Помилка", "Фокус Відсутні Не пам'ятаю", "Периферія Наявні Успіх", "Периферія Наявні МС", "Периферія Наявні Помилка", "Периферія Наявні Не пам'ятаю", "Периферія Відсутні Успіх", "Периферія Відсутні МС", "Периферія Відсутні Помилка", "Периферія Відсутні Не пам'ятаю"].join(";"));
+
+    history.forEach(function(h) {
+        let f = h.f || { pOk:0, pOkT:0, pErr:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aSkip:0 };
+        let p = h.p || { pOk:0, pOkT:0, pErr:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aSkip:0 };
+        let hPoh = (h.poh !== undefined) ? h.poh : ((h.err || 0) + (h.skip || 0));
+        let hPohPct = h.pohPct || "0.0%";
+        let hCh = h.chErr || 0;
+        let hChPct = h.chPct || "0.0%";
+
+        csvRows.push([
+            h.d, h.t, '"' + (h.cat || "").replace(/"/g, '""') + '"', h.mode || "-", h.rows, h.strict || "80%",
+            h.total, h.ok, h.okT || 0, hPoh, hPohPct, hCh, hChPct,
+            f.pOk, f.pOkT, f.pErr, f.pSkip, f.aOk, f.aOkT, f.aErr, f.aSkip,
+            p.pOk, p.pOkT, p.pErr, p.pSkip, p.aOk, p.aOkT, p.aErr, p.aSkip
+        ].join(";"));
+    });
+
+    let csvContent = "\uFEFF" + csvRows.join("\n");
+    let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    let url = URL.createObjectURL(blob);
+    let a = document.createElement("a");
+    a.href = url;
+    a.download = "WittyNewf_Archive_" + currentUser + "_" + new Date().toISOString().slice(0,10) + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+
+function exitProgram() {
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {}
+    
+    // Спочатку показуємо красивий екран прощання у кольорах обраної теми
+    document.body.innerHTML = '<div style="margin:auto; text-align:center; padding:40px 30px; background:var(--panel-bg); color:var(--text); border:3px solid var(--box-bg); box-shadow:0 0 0 1px var(--border); border-radius:15px; max-width:500px; font-family:sans-serif;">' +
+        '<h2 style="margin:0 0 12px 0;">✅ Роботу з тренажером завершено!</h2>' +
+        '<p style="font-size:16px; margin:0 0 10px 0;">Всі результати сеансу та складні слова успішно збережено.</p>' +
+        '<p style="font-size:13px; opacity:0.75; margin:0;">Вікно закриється автоматично через 4 секунди (або ви можете закрити вкладку самостійно).</p>' +
+    '</div>';
+
+    // Даємо 4 секунди на читання повідомлення, після чого закриваємо вкладку
+    setTimeout(function() {
+        window.close();
+    }, 4000);
+}
+
+
+function saveRollingDifficultBackup() {
+    if (!currentUser) return;
+    let counterKey = 'chicom_diff_counter_' + currentUser;
+    let backupsKey = 'chicom_diff_backups_' + currentUser;
+    
+    let totalCount = (parseInt(localStorage.getItem(counterKey)) || 0) + 1;
+    localStorage.setItem(counterKey, totalCount);
+    
+    let numStr = String(totalCount);
+    while (numStr.length < 3) numStr = "0" + numStr;
+    
+    let backups = [];
+    try { backups = JSON.parse(localStorage.getItem(backupsKey) || "[]"); } catch(e) { backups = []; }
+    
+    let now = new Date();
+    let stamp = now.toLocaleDateString() + " " + now.toLocaleTimeString().slice(0,5);
+    
+    backups.push({
+        num: numStr,
+        date: stamp,
+        data: JSON.parse(JSON.stringify(userDifficult || {}))
+    });
+    
+    // Автоматично залишаємо тільки останні 10 повних словників, решту вилучаємо
+    if (backups.length > 10) {
+        backups = backups.slice(backups.length - 10);
+    }
+    
+    try { localStorage.setItem(backupsKey, JSON.stringify(backups)); } catch(e) {}
+}
+
+
+window.onload = function() { 
+    const titleEl = document.getElementById('appMainTitle');
+    if (titleEl) { titleEl.innerText = document.title; }
+    initUserSystem(); 
+};
+
+</script>
+</body>
+</html>
