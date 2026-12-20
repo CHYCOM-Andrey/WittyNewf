@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-   <title>Андрійкова Читаночка Witty Newf A 217</title>
+   <title>Андрійкова Читаночка Witty Newf A 212</title>
 
    
       <style>
@@ -67,20 +67,19 @@
 
 
 
-               /* МОБІЛЬНА ВЕРСІЯ (DBA7): 6–12 рядків */
+        /* МОБІЛЬНА ВЕРСІЯ (DBA7): 6–12 рядків */
         #game.stream-mode-med { padding: 10px 10px !important; margin: 0 auto !important; }
         #game.stream-mode-med #target-instr { margin-bottom: 8px !important; font-size: 20px !important; }
         #game.stream-mode-med .word-card { 
-            font-size: 16px !important;   /* 👈 РОЗМІР ШРИФТУ ДЛЯ 6–12 РЯДКІВ */
-            min-height: 18px !important;  /* 👈 ВИСОТА РЯДКА (ПІД ПАЛЕЦЬ) ДЛЯ 6–12 РЯДКІВ */
-            padding: 2px 12px !important; 
-            margin: 4px 0 !important; 
-            border-radius: 6px; 
+            font-size: 16px;   /* 👈 РОЗМІР ШРИФТУ ДЛЯ 6–12 РЯДКІВ */
+            min-height: 18px;  /* 👈 ВИСОТА РЯДКА (ПІД ПАЛЕЦЬ) ДЛЯ 6–12 РЯДКІВ */
+            padding: 2px 12px; 
+            margin: 4px 0; 
+            border-r1dius: 6px; 
             border-width: 1px; 
-            line-height: 1.2; 
+            line-height: 1.2 
             display: flex; align-items: center; justify-content: center;
         }
-
         #game.stream-mode-med .btn-vocab { padding: 14px 10px !important; font-size: 17px !important; margin-top: 10px !important; }
 
         /* МОБІЛЬНА ВЕРСІЯ (DBA7): 13–21 рядків */
@@ -366,20 +365,23 @@
     .sticky-table-wrap {
         width: 100%;
         overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
         border: 1px solid var(--border);
         border-radius: 8px;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
     }
     .compact-stat-tbl {
         width: 100%;
-        border-collapse: collapse;
-        font-size: 12px;
-        text-align: center;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 11px;
+        white-space: nowrap;
     }
     .compact-stat-tbl th, .compact-stat-tbl td {
-        padding: 4px 3px;
-        border: 1px solid var(--border);
-        line-height: 1.15;
+        padding: 4px 5px;
+        border-bottom: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        text-align: center;
     }
     .compact-stat-tbl th {
         background: var(--box-bg);
@@ -390,44 +392,20 @@
         background: var(--panel-bg);
         color: var(--text);
     }
-    .num-big {
-        font-size: 14.5px;
-        font-weight: 800;
+    .compact-stat-tbl th:nth-child(1),
+    .compact-stat-tbl td:nth-child(1) {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        min-width: 52px;
     }
-    .cat-col-land {
-        max-width: 105px;
-        width: 105px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        text-align: left !important;
-        padding-left: 5px !important;
-    }
-
-    .view-port { display: none; }
-    .view-land { display: inline; }
-
-    @media (orientation: portrait) and (max-width: 768px) {
-        .view-land { display: none; }
-        .view-port { display: inline; }
-        .compact-stat-tbl {
-            table-layout: fixed;
-            font-size: 10px;
-        }
-        .compact-stat-tbl th, .compact-stat-tbl td {
-            padding: 3px 1px;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-        }
-        .num-big {
-            font-size: 12px;
-            font-weight: 800;
-        }
-        .ms-sub {
-            font-size: 8.5px;
-            opacity: 0.85;
-            display: block;
-        }
+    .compact-stat-tbl th:nth-child(2),
+    .compact-stat-tbl td:nth-child(2) {
+        position: sticky;
+        left: 52px;
+        z-index: 3;
+        min-width: 40px;
+        border-right: 2px solid #94a3b8;
     }
 </style>
 
@@ -741,20 +719,20 @@ function markBgWordAsUsed(cName, w) { }
 
 let trainingDurationSetting = 300;
 
-
-
 function startGame() {
     window.isStreamStopped = false;
     initSpeechListening();
+
 
     try {
         if (audioCtx.state === 'suspended') { audioCtx.resume(); }
         if ('speechSynthesis' in window) {
             window.speechSynthesis.resume();
+            const silentUtterance = new SpeechSynthesisUtterance('');
+            silentUtterance.volume = 0;
+            window.speechSynthesis.speak(silentUtterance);
         }
     } catch(e) {}
-
-
 
     const newNameInput = document.getElementById('newPName').value.trim();
     if (newNameInput.length > 0) {
@@ -994,27 +972,14 @@ function initSpeechListening() {
         if (/[а-яіїєґ]/i.test(sampleWord)) initialLang = 'uk-UA';
     }
 
-
-     if (!recEngine) {
+    if (!recEngine) {
         recEngine = new SR();
         recEngine.lang = initialLang;
         recEngine.continuous = true;
         recEngine.interimResults = true;
         recEngine.maxAlternatives = 5;
 
-        recEngine.onstart = function() {
-            const sp = document.querySelector('#spectrum-panel .spec-title');
-            if (sp) sp.innerText = "🎤 Мікрофон АКТИВНИЙ (" + recEngine.lang + ")";
-        };
-
         recEngine.onresult = function(event) {
-            let rawHeard = "";
-            for (let r = event.resultIndex; r < event.results.length; r++) {
-                rawHeard += event.results[r][0].transcript + " ";
-            }
-            const sp = document.querySelector('#spectrum-panel .spec-title');
-            if (sp) sp.innerText = "👂 Почуто (" + recEngine.lang + "): " + rawHeard.trim();
-
             if (!isListeningWindowOpen || window.isStreamStopped || isWaitingAfterError) return;
             
             let cleanTarget = normalizeBilingualText(currentExpectedWord);
@@ -1063,16 +1028,6 @@ function initSpeechListening() {
                 handleSuccessWord();
             }
         };
-
-        recEngine.onerror = function(e) {
-            const sp = document.querySelector('#spectrum-panel .spec-title');
-            if (sp) sp.innerText = "⚠️ Помилка мікрофона: " + (e ? e.error : "невідома");
-        };
-
-
-
-
-
 
         recEngine.onerror = function() {};
 
@@ -1137,6 +1092,9 @@ function startContextualListening(expectedWord, screenWordsList) {
         if (instrEl) instrEl.innerText = (isUkrWord ? "🐾 ЧИТАЙ УКРАЇНСЬКОЮ: " : "🎙️ ЗНАЙДИ ТА ПРОЧИТАЙ: ") + catNow.toUpperCase();
     }, 300);
 }
+
+
+
 
 function buildAndDrawReferenceWave(text, refDurationMs, highlightProgress) {
     const canvas = document.getElementById('canvasRef');
@@ -1799,218 +1757,147 @@ function exportArchiveCSV() {
 function endAll() {
     clearTimeout(testTimer);
     try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e) {}
-    
-    const ts = document.getElementById('test-screen');
-    const gate = document.getElementById('pre-results-gate');
-    if (ts) ts.classList.add('hidden');
-    if (gate) gate.classList.remove('hidden');
+    document.getElementById('test-screen').classList.add('hidden');
+    document.getElementById('pre-results-gate').classList.remove('hidden');
 
-    try {
-        let strictRaw = document.getElementById('strictLevel') ? parseFloat(document.getElementById('strictLevel').value) : 0.80;
-        let strictPctText = Math.round(strictRaw * 100) + "%";
-        let isVoice = (document.getElementById('voiceToggle') && document.getElementById('voiceToggle').checked);
-        let modeFull = isVoice ? "Звук" : "Дотик";
-        let modeShort = isVoice ? "З" : "Д";
+    let strictRaw = document.getElementById('strictLevel') ? parseFloat(document.getElementById('strictLevel').value) : 0.80;
+    let strictPctText = Math.round(strictRaw * 100) + "%";
+    let modeMark = (document.getElementById('voiceToggle') && document.getElementById('voiceToggle').checked) ? "Г" : "Д";
 
-        const resNameEl = document.getElementById('res-user-name');
-        if (resNameEl) resNameEl.innerText = currentUser + " (Режим: " + modeFull + ", Рівень: " + strictPctText + ")";
+    document.getElementById('res-user-name').innerText = currentUser + " (Режим: " + modeMark + ", Рівень: " + strictPctText + ")";
 
-        let okTimeSum = 0, okTimeCnt = 0;
-        (sessionProtocol || []).forEach(function(p) {
-            let isSuccess = p.result && p.result.startsWith("Успіх");
-            if (isSuccess && p.time > 0) { okTimeSum += p.time; okTimeCnt++; }
-        });
+    let okTimeSum = 0, okTimeCnt = 0;
+    sessionProtocol.forEach(function(p) {
+        let isSuccess = p.result && p.result.startsWith("Успіх");
+        if (isSuccess && p.time > 0) { okTimeSum += p.time; okTimeCnt++; }
+    });
 
-        let now = new Date();
-        let dd = padZ(now.getDate(), 2) + "." + padZ(now.getMonth() + 1, 2) + "." + String(now.getFullYear()).slice(-2);
-        let tt = padZ(now.getHours(), 2) + ":" + padZ(now.getMinutes(), 2);
+    let now = new Date();
+    let dd = padZ(now.getDate(), 2) + "." + padZ(now.getMonth() + 1, 2) + "." + String(now.getFullYear()).slice(-2);
+    let tt = padZ(now.getHours(), 2) + ":" + padZ(now.getMinutes(), 2);
 
-        let totalTasks = (stats.ok || 0) + (stats.err || 0) + (stats.skip || 0);
-        let avgOkT = okTimeCnt > 0 ? Math.round(okTimeSum / okTimeCnt) : 0;
-        let choiceErrCnt = stats.choiceErr || 0;
-        let pronunAndSkipErr = Math.max(0, ((stats.err || 0) - choiceErrCnt) + (stats.skip || 0));
-        let pohPct = totalTasks > 0 ? ((pronunAndSkipErr / totalTasks) * 100).toFixed(1) + "%" : "0.0%";
-        let choicePct = (stats.ok || 0) > 0 ? ((choiceErrCnt / stats.ok) * 100).toFixed(1) + "%" : "0.0%";
+    // Показники Таблиці 1 (Потік слів)
+    let totalTasks = stats.ok + stats.err + stats.skip;
+    let avgOkT = okTimeCnt > 0 ? Math.round(okTimeSum / okTimeCnt) : 0;
+    let choiceErrCnt = stats.choiceErr || 0;
+    // Похибки = пропуски + погана вимова (загальні невдалі відповіді за вирахуванням помилок вибору фону)
+    let pronunAndSkipErr = Math.max(0, (stats.err - choiceErrCnt) + stats.skip);
+    let pohPct = totalTasks > 0 ? ((pronunAndSkipErr / totalTasks) * 100).toFixed(1) + "%" : "0.0%";
+    let choicePct = stats.ok > 0 ? ((choiceErrCnt / stats.ok) * 100).toFixed(1) + "%" : "0.0%";
 
-        let fMetrics = (typeof calcMemMetrics === 'function') ? calcMemMetrics(focusTestResults || []) : { pOk:0, pOkT:0, pErr:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aSkip:0 };
-        let pMetrics = (typeof calcMemMetrics === 'function') ? calcMemMetrics(peripheralTestResults || []) : { pOk:0, pOkT:0, pErr:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aSkip:0 };
+    let fMetrics = calcMemMetrics(focusTestResults);
+    let pMetrics = calcMemMetrics(peripheralTestResults);
 
-        let entry = {
-            d: dd, t: tt, cat: catNow, mode: modeShort, rows: document.getElementById('rCount').value, strict: strictPctText,
-            total: totalTasks, ok: stats.ok || 0, okT: avgOkT, poh: pronunAndSkipErr, pohPct: pohPct,
-            chErr: choiceErrCnt, chPct: choicePct,
-            err: stats.err || 0, skip: stats.skip || 0,
-            f: fMetrics, p: pMetrics
-        };
+    let entry = {
+        d: dd, t: tt, cat: catNow, mode: modeMark, rows: document.getElementById('rCount').value, strict: strictPctText,
+        total: totalTasks, ok: stats.ok, okT: avgOkT, poh: pronunAndSkipErr, pohPct: pohPct,
+        chErr: choiceErrCnt, chPct: choicePct,
+        err: stats.err, skip: stats.skip,
+        f: fMetrics, p: pMetrics
+    };
 
-        let history = [];
-        try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) { history = []; }
-        history.push(entry);
-        try { localStorage.setItem('chicom_history_' + currentUser, JSON.stringify(history)); } catch(e) {}
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) { history = []; }
+    history.push(entry);
+    try { localStorage.setItem('chicom_history_' + currentUser, JSON.stringify(history)); } catch(e) {}
 
-        let last10 = history.slice(-10).reverse();
+    let last10 = history.slice(-10).reverse();
 
-        // Допоміжні функції форматування під горизонталь/вертикаль
-        function fmtDateCell(dStr) {
-            let parts = (dStr || "").split('.');
-            let portD = parts.length >= 2 ? (parts[0] + '<br>' + parts[1]) : dStr;
-            return '<span class="view-land">' + dStr + '</span><span class="view-port">' + portD + '</span>';
-        }
-        function fmtTimeCell(tStr) {
-            let parts = (tStr || "").split(':');
-            let portT = parts.length >= 2 ? (parts[0] + '<br>' + parts[1]) : tStr;
-            return '<span class="view-land">' + tStr + '</span><span class="view-port">' + portT + '</span>';
-        }
-        function fmtCatCell(cStr) {
-            let cLand = (cStr || "").slice(0, 12);
-            let cPort = (cStr || "").slice(0, 9);
-            return '<span class="view-land">' + cLand + '</span><span class="view-port">' + cPort + '</span>';
-        }
-        function fmtModeCell(mStr) {
-            let mChar = (mStr === "З" || mStr === "Г") ? "З" : ((mStr === "Д") ? "Д" : "-");
-            let mWord = (mChar === "З") ? "звук" : ((mChar === "Д") ? "дотик" : "-");
-            return '<span class="view-land">' + mWord + '</span><span class="view-port"><b>' + mChar + '</b></span>';
-        }
-        function fmtMsCell(msVal) {
-            let v = parseInt(msVal) || 0;
-            let sec = Math.floor(v / 1000);
-            let rem = padZ(v % 1000, 3);
-            return '<span class="view-land">' + v + '</span><span class="view-port"><b>' + sec + '</b><span class="ms-sub">' + rem + '</span></span>';
-        }
-        function fmtPctCell(pctStr) {
-            let num = parseFloat(pctStr) || 0;
-            return '<span class="view-land">' + num.toFixed(1) + '%</span><span class="view-port">' + Math.round(num) + '%</span>';
-        }
-
-        // === ТАБЛИЦЯ 1: РЕЗУЛЬТАТИ ЧИТАННЯ У ПОТОЦІ СЛІВ ===
-        let t1HTML = '<table class="compact-stat-tbl"><thead><tr>' +
-            '<th><span class="view-land">Дата</span><span class="view-port">Чис<br>Міс</span></th>' +
-            '<th><span class="view-land">Час</span><span class="view-port">Год<br>Хв</span></th>' +
-            '<th>Назва<br>словника</th>' +
-            '<th><span class="view-land">звук<br>дотик</span><span class="view-port">З<br>Д</span></th>' +
-            '<th><span class="view-land">Рядків<br>у завд.</span><span class="view-port">Ряд</span></th>' +
-            '<th><span class="view-land">всього<br>завдань</span><span class="view-port">Зав-<br>дань</span></th>' +
-            '<th>✅</th>' +
-            '<th style="font-size:10px;">мс</th>' +
-            '<th><span class="view-land">похибки<br>мовлення</span><span class="view-port">⏳</span></th>' +
-            '<th>%</th>' +
-            '<th>❌</th>' +
-            '<th>% ❌</th>' +
+    // === ТАБЛИЦЯ 1: ПОТІК СЛІВ (12 стовпчиків) ===
+    let t1HTML = '<table class="compact-stat-tbl"><thead><tr>' +
+        '<th>Дата</th><th>Час</th><th>Словник</th><th>г/д</th><th>Р</th><th>Всього</th>' +
+        '<th>✅</th><th>МС</th><th>Похибки</th><th>% Пох.</th><th>Пом.<br>виб.</th><th>% Виб.</th>' +
         '</tr></thead><tbody>';
 
-        last10.forEach(function(h) {
-            let hPoh = (h.poh !== undefined) ? h.poh : ((h.err || 0) + (h.skip || 0));
-            let hPohPct = h.pohPct || (h.total > 0 ? ((hPoh / h.total) * 100).toFixed(1) + "%" : "0.0%");
-            let hCh = h.chErr || 0;
-            let hChPct = h.chPct || (h.ok > 0 ? ((hCh / h.ok) * 100).toFixed(1) + "%" : "0.0%");
+    last10.forEach(function(h) {
+        let shortCat = (h.cat || "").slice(0, 10);
+        let hPoh = (h.poh !== undefined) ? h.poh : ((h.err || 0) + (h.skip || 0));
+        let hPohPct = h.pohPct || (h.total > 0 ? ((hPoh / h.total) * 100).toFixed(1) + "%" : "0.0%");
+        let hCh = h.chErr || 0;
+        let hChPct = h.chPct || (h.ok > 0 ? ((hCh / h.ok) * 100).toFixed(1) + "%" : "0.0%");
 
-            t1HTML += '<tr>' +
-                '<td>' + fmtDateCell(h.d) + '</td>' +
-                '<td>' + fmtTimeCell(h.t) + '</td>' +
-                '<td class="cat-col-land"><span class="view-land">' + (h.cat || "").slice(0, 12) + '</span><span class="view-port">' + (h.cat || "").slice(0, 9) + '</span></td>' +
-                '<td>' + fmtModeCell(h.mode) + '</td>' +
-                '<td class="num-big">' + h.rows + '</td>' +
-                '<td class="num-big">' + h.total + '</td>' +
-                '<td class="num-big" style="color:#27ae60;">' + h.ok + '</td>' +
-                '<td>' + fmtMsCell(h.okT) + '</td>' +
-                '<td class="num-big" style="color:#e74c3c;">' + hPoh + '</td>' +
-                '<td>' + fmtPctCell(hPohPct) + '</td>' +
-                '<td class="num-big" style="color:#e67e22;">' + hCh + '</td>' +
-                '<td>' + fmtPctCell(hChPct) + '</td>' +
+        t1HTML += '<tr>' +
+            '<td>' + h.d + '</td>' +
+            '<td>' + h.t + '</td>' +
+            '<td style="text-align:left;">' + shortCat + '</td>' +
+            '<td><b>' + (h.mode || "-") + '</b></td>' +
+            '<td>' + h.rows + '</td>' +
+            '<td><b>' + h.total + '</b></td>' +
+            '<td style="color:#27ae60; font-weight:bold;">' + h.ok + '</td>' +
+            '<td>' + (h.okT || 0) + '</td>' +
+            '<td style="color:#e74c3c; font-weight:bold;">' + hPoh + '</td>' +
+            '<td>' + hPohPct + '</td>' +
+            '<td style="color:#e67e22; font-weight:bold;">' + hCh + '</td>' +
+            '<td>' + hChPct + '</td>' +
+        '</tr>';
+    });
+    t1HTML += '</tbody></table>';
+    document.getElementById('tableStreamContainer').innerHTML = t1HTML;
+
+    // === ТАБЛИЦІ 2 ТА 3: ПАМ'ЯТЬ У ФОКУСІ ТА НА ПЕРИФЕРІЇ (15 стовпчиків) ===
+    function buildMemTableHTML(isFocus) {
+        let html = '<table class="compact-stat-tbl"><thead>' +
+            '<tr>' +
+                '<th rowspan="2">Дата</th><th rowspan="2">Час</th><th rowspan="2">Словник</th>' +
+                '<th rowspan="2">г/д</th><th rowspan="2">Р</th><th rowspan="2">Всього</th><th rowspan="2">% Зап.</th>' +
+                '<th colspan="4">Наявні у сеансі</th>' +
+                '<th colspan="4">Відсутні у сеансі</th>' +
+            '</tr>' +
+            '<tr>' +
+                '<th>✅</th><th>МС</th><th>❌</th><th>❓</th>' +
+                '<th>✅</th><th>МС</th><th>❌</th><th>❓</th>' +
+            '</tr></thead><tbody>';
+
+        last10.forEach(function(h) {
+            let m = isFocus ? h.f : h.p;
+            let shortCat = (h.cat || "").slice(0, 10);
+            if (!m || ((m.pOk + m.pErr + m.pSkip + m.aOk + m.aErr + m.aSkip) === 0)) {
+                html += '<tr><td>' + h.d + '</td><td>' + h.t + '</td><td style="text-align:left;">' + shortCat + '</td>' +
+                    '<td>' + (h.mode || "-") + '</td><td>' + h.rows + '</td><td colspan="10" style="opacity:0.6;">Тест не проводився</td></tr>';
+                return;
+            }
+            let mTotal = m.pOk + m.pErr + m.pSkip + m.aOk + m.aErr + m.aSkip;
+            let mOkTotal = m.pOk + m.aOk;
+            let zapPct = mTotal > 0 ? ((mOkTotal / mTotal) * 100).toFixed(1) + "%" : "0.0%";
+
+            html += '<tr>' +
+                '<td>' + h.d + '</td>' +
+                '<td>' + h.t + '</td>' +
+                '<td style="text-align:left;">' + shortCat + '</td>' +
+                '<td><b>' + (h.mode || "-") + '</b></td>' +
+                '<td>' + h.rows + '</td>' +
+                '<td><b>' + mTotal + '</b></td>' +
+                '<td style="color:#27ae60; font-weight:bold;">' + zapPct + '</td>' +
+                '<td style="color:#27ae60; font-weight:bold;">' + m.pOk + '</td>' +
+                '<td>' + (m.pOkT || 0) + '</td>' +
+                '<td style="color:#e74c3c;">' + m.pErr + '</td>' +
+                '<td style="color:#e67e22;">' + m.pSkip + '</td>' +
+                '<td style="color:#27ae60; font-weight:bold;">' + m.aOk + '</td>' +
+                '<td>' + (m.aOkT || 0) + '</td>' +
+                '<td style="color:#e74c3c;">' + m.aErr + '</td>' +
+                '<td style="color:#e67e22;">' + m.aSkip + '</td>' +
             '</tr>';
         });
-        t1HTML += '</tbody></table>';
-        const c1 = document.getElementById('tableStreamContainer');
-        if (c1) c1.innerHTML = t1HTML;
-
-        // === ТАБЛИЦІ 2 ТА 3: ПАМ'ЯТЬ У ФОКУСІ ТА НА ПЕРИФЕРІЇ ===
-        function buildMemTableHTML(isFocus) {
-            let html = '<table class="compact-stat-tbl"><thead>' +
-                '<tr>' +
-                    '<th rowspan="2"><span class="view-land">Дата</span><span class="view-port">Чис<br>Міс</span></th>' +
-                    '<th rowspan="2"><span class="view-land">Час</span><span class="view-port">Год<br>Хв</span></th>' +
-                    '<th rowspan="2">Назва<br>словника</th>' +
-                    '<th rowspan="2"><span class="view-land">звук<br>дотик</span><span class="view-port">З<br>Д</span></th>' +
-                    '<th rowspan="2"><span class="view-land">Рядків<br>у завд.</span><span class="view-port">Ряд</span></th>' +
-                    '<th rowspan="2"><span class="view-land">всього<br>завдань</span><span class="view-port">Зав-<br>дань</span></th>' +
-                    '<th rowspan="2">% Зап.</th>' +
-                    '<th colspan="4">Наявні у сеансі</th>' +
-                    '<th colspan="4">Відсутні у сеансі</th>' +
-                '</tr>' +
-                '<tr>' +
-                    '<th>✅</th><th style="font-size:10px;">мс</th><th>❌</th><th>❓</th>' +
-                    '<th>✅</th><th style="font-size:10px;">мс</th><th>❌</th><th>❓</th>' +
-                '</tr></thead><tbody>';
-
-            last10.forEach(function(h) {
-                let m = isFocus ? h.f : h.p;
-                if (!m || ((m.pOk + m.pErr + m.pSkip + m.aOk + m.aErr + m.aSkip) === 0)) {
-                    html += '<tr><td>' + fmtDateCell(h.d) + '</td><td>' + fmtTimeCell(h.t) + '</td>' +
-                        '<td class="cat-col-land">' + fmtCatCell(h.cat) + '</td>' +
-                        '<td>' + fmtModeCell(h.mode) + '</td><td class="num-big">' + h.rows + '</td>' +
-                        '<td colspan="10" style="opacity:0.6;">Тест не проводився</td></tr>';
-                    return;
-                }
-          
-
-
-
-
-
-
-	        let mTotal = m.pOk + m.pErr + m.pSkip + m.aOk + m.aErr + m.aSkip;
-                let mOkTotal = m.pOk + m.aOk;
-                let zapPct = mTotal > 0 ? ((mOkTotal / mTotal) * 100).toFixed(1) + "%" : "0.0%";
-
-                html += '<tr>' +
-                    '<td>' + fmtDateCell(h.d) + '</td>' +
-                    '<td>' + fmtTimeCell(h.t) + '</td>' +
-                    '<td class="cat-col-land">' + fmtCatCell(h.cat) + '</td>' +
-                    '<td>' + fmtModeCell(h.mode) + '</td>' +
-                    '<td class="num-big">' + h.rows + '</td>' +
-                    '<td class="num-big">' + mTotal + '</td>' +
-                    '<td class="num-big" style="color:#27ae60;">' + fmtPctCell(zapPct) + '</td>' +
-                    '<td class="num-big" style="color:#27ae60;">' + m.pOk + '</td>' +
-                    '<td>' + fmtMsCell(m.pOkT) + '</td>' +
-                    '<td class="num-big" style="color:#e74c3c;">' + m.pErr + '</td>' +
-                    '<td class="num-big" style="color:#e67e22;">' + m.pSkip + '</td>' +
-                    '<td class="num-big" style="color:#27ae60;">' + m.aOk + '</td>' +
-                    '<td>' + fmtMsCell(m.aOkT) + '</td>' +
-                    '<td class="num-big" style="color:#e74c3c;">' + m.aErr + '</td>' +
-                    '<td class="num-big" style="color:#e67e22;">' + m.aSkip + '</td>' +
-                '</tr>';
-            });
-            html += '</tbody></table>';
-            return html;
-        }
-
-        const c2 = document.getElementById('tableFocusContainer');
-        const c3 = document.getElementById('tablePeriphContainer');
-        if (c2) c2.innerHTML = buildMemTableHTML(true);
-        if (c3) c3.innerHTML = buildMemTableHTML(false);
-
-        // === ТАБЛИЦЯ 4: СКЛАДНІ СЛОВА ПОТОЧНОГО СЕАНСУ ===
-        let t4HTML = '<table style="width:100%; border-collapse:collapse; font-size:14px;">' +
-            '<thead><tr style="background:var(--box-bg); color:var(--box-text);"><th style="padding:6px 10px; text-align:left;">Слово (пропущене або з помилкою у цьому сеансі)</th></tr></thead><tbody>';
-        if (!sessionDifficultList || sessionDifficultList.length === 0) {
-            t4HTML += '<tr><td style="padding:8px 10px; color:#27ae60; font-weight:bold;">✅ У цьому сеансі складних слів не зафіксовано!</td></tr>';
-        } else {
-            sessionDifficultList.forEach(function(w) {
-                t4HTML += '<tr><td style="padding:6px 10px; border-bottom:1px solid var(--border); text-align:left;"><b>' + w + '</b></td></tr>';
-            });
-        }
-        t4HTML += '</tbody></table>';
-        const c4 = document.getElementById('tableSessionDiffContainer');
-        if (c4) c4.innerHTML = t4HTML;
-    } catch (err) {
-        alert("Помилка формування таблиць: " + err.message);
+        html += '</tbody></table>';
+        return html;
     }
+
+    document.getElementById('tableFocusContainer').innerHTML = buildMemTableHTML(true);
+    document.getElementById('tablePeriphContainer').innerHTML = buildMemTableHTML(false);
+
+    // === ТАБЛИЦЯ 4: СКЛАДНІ СЛОВА ПОТОЧНОГО СЕАНСУ (в одну колонку) ===
+    let t4HTML = '<table style="width:100%; border-collapse:collapse; font-size:14px;">' +
+        '<thead><tr style="background:var(--box-bg); color:var(--box-text);"><th style="padding:6px 10px; text-align:left;">Слово (пропущене або з помилкою у цьому сеансі)</th></tr></thead><tbody>';
+    if (sessionDifficultList.length === 0) {
+        t4HTML += '<tr><td style="padding:8px 10px; color:#27ae60; font-weight:bold;">✅ У цьому сеансі складних слів не зафіксовано!</td></tr>';
+    } else {
+        sessionDifficultList.forEach(function(w) {
+            t4HTML += '<tr><td style="padding:6px 10px; border-bottom:1px solid var(--border); text-align:left;"><b>' + w + '</b></td></tr>';
+        });
+    }
+    t4HTML += '</tbody></table>';
+    document.getElementById('tableSessionDiffContainer').innerHTML = t4HTML;
 }
-
-
-
-
-
 
 function exportArchiveCSV() {
     let history = [];
