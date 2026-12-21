@@ -302,7 +302,7 @@
             <canvas id="canvasUser" class="spec-canvas" width="600" height="42"></canvas>
         </div>
         <div class="spec-box">
-            <span class="spec-title">🎯 Еталон (звукова хвиля)</span>
+            <span class="spec-title">🎯 Еталон </span>
             <canvas id="canvasRef" class="spec-canvas" width="600" height="42"></canvas>
         </div>
     </div>
@@ -1004,7 +1004,7 @@ function initSpeechListening() {
 
         recEngine.onstart = function() {
             const sp = document.querySelector('#spectrum-panel .spec-title');
-            if (sp) sp.innerText = "🎤 Мікрофон АКТИВНИЙ (" + recEngine.lang + ")";
+            if (sp) sp.innerText = "🎤 (" + recEngine.lang + ")";
         };
 
         recEngine.onresult = function(event) {
