@@ -908,20 +908,36 @@ function next(isFirst = false) {
         }
         backgroundWords.splice(rIndex, 1);
     }
-    sessionProtocol.push({ step: totalTasksCounter + 1, type: isFromQueue ? "Повтор (+7)" : "Пул", target: targetW, bgWords: currentStepBgWords.join(", "), result: "Пропуск", time: 0 });
+     sessionProtocol.push({ step: totalTasksCounter + 1, type: isFromQueue ? "Повтор (+7)" : "Пул", target: targetW, bgWords: currentStepBgWords.join(", "), result: "Пропуск", time: 0 });
     displaySet.sort(() => Math.random() - 0.5);
 
     const isVoiceMode = document.getElementById('voiceToggle') && document.getElementById('voiceToggle').checked;
 
     displaySet.forEach(o => {
         const d = document.createElement('div'); d.className = 'word-card'; d.innerText = o.w; if(o.ok) d.id = "target-card";
+
+        if (rCountVal >= 6 && rCountVal <= 12) {
+            d.style.fontSize = "16px";
+            d.style.padding = "4px 12px";
+            d.style.margin = "3px 0";
+            d.style.minHeight = "22px";
+            d.style.lineHeight = "1.15";
+        } else if (rCountVal >= 13) {
+            d.style.fontSize = "14px";
+            d.style.padding = "2px 10px";
+            d.style.margin = "1.5px 0";
+            d.style.minHeight = "16px";
+            d.style.lineHeight = "1.1";
+        }
+
         d.onclick = () => { 
             // При увімкненому мікрофоні («Голос») кліки та дотики до слів блокуються
             if (isVoiceMode || isWaitingAfterError || window.isStreamStopped) return;
             let reactionTime = Math.round(performance.now() - wordStartTime);
             sessionProtocol[sessionProtocol.length - 1].time = reactionTime;
             if(o.ok) { 
-                sessionProtocol[sessionProtocol.length - 1].result = "Успіх"; 
+                sessionProtocol[sessionProtocol.length - 1].result = "Успіх";
+ 
                 handleSuccessWord(); 
             } else { 
                 stats.choiceErr++;
@@ -977,10 +993,19 @@ function initSpeechListening() {
         if (panel) panel.classList.add('hidden');
         return;
     }
-    if (panel) {
-        if (rowsCount <= 5) { panel.classList.remove('hidden'); }
-        else { panel.classList.add('hidden'); }
+      if (panel) {
+        panel.classList.remove('hidden');
+        const canvases = panel.querySelectorAll('.spec-canvas');
+        const boxes = panel.querySelectorAll('.spec-box');
+        if (rowsCount <= 5) {
+            canvases.forEach(c => c.style.display = 'block');
+            if (boxes[1]) boxes[1].style.display = 'flex';
+        } else {
+            canvases.forEach(c => c.style.display = 'none');
+            if (boxes[1]) boxes[1].style.display = 'none';
+        }
     }
+
 
     setMicVisualIndicator(false);
 
@@ -1111,10 +1136,19 @@ function startContextualListening(expectedWord, screenWordsList) {
         if (panel) panel.classList.add('hidden');
         return;
     }
-    if (panel) {
-        if (rowsCount <= 5) { panel.classList.remove('hidden'); }
-        else { panel.classList.add('hidden'); }
+      if (panel) {
+        panel.classList.remove('hidden');
+        const canvases = panel.querySelectorAll('.spec-canvas');
+        const boxes = panel.querySelectorAll('.spec-box');
+        if (rowsCount <= 5) {
+            canvases.forEach(c => c.style.display = 'block');
+            if (boxes[1]) boxes[1].style.display = 'flex';
+        } else {
+            canvases.forEach(c => c.style.display = 'none');
+            if (boxes[1]) boxes[1].style.display = 'none';
+        }
     }
+
 
     let rawWord = (expectedWord || "").split(/[—–-]/)[0].trim();
     let isUkrWord = /[а-яіїєґ]/i.test(rawWord);
