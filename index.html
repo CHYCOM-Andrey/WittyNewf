@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-   <title>Андрійкова Читаночка Witty Newf A 217</title>
+   <title>Андрійкова Читаночка Witty Newf 217_!!!</title>
 
    
       <style>
@@ -459,9 +459,75 @@ let peripheralTestResults = [];
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 function beep(f, d) {
     try {
-        const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
-        o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.1, audioCtx.currentTime);
-        o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+d);
+        const play = function() {
+            const now = audioCtx.currentTime;
+            const isStart = (f >= 400);
+
+            if (isStart) {
+                // 1. ТИБЕТСЬКИЙ ДЗВІНОЧОК (ТІНГША) — на появу нового слова
+                const dur = 0.16;
+                const partials = new Array(2100, 3180, 4450);
+                const amps = new Array(0.45, 0.30, 0.18);
+
+                const clickBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.015), audioCtx.sampleRate);
+                const cData = clickBuf.getChannelData(0);
+                for (let i = 0; i < cData.length; i++) {
+                    cData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (cData.length * 0.3));
+                }
+                const clickSrc = audioCtx.createBufferSource();
+                clickSrc.buffer = clickBuf;
+                const clickGain = audioCtx.createGain();
+                clickGain.gain.setValueAtTime(0.6, now);
+                clickSrc.connect(clickGain);
+                clickGain.connect(audioCtx.destination);
+                clickSrc.start(now);
+
+                partials.forEach(function(freq, idx) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(amps.item ? amps.item(idx) : amps.at(idx), now + 0.004);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur + 0.01);
+                });
+            } else {
+                // Ігноруємо другий імпульс (f = 200), щоб звук помилки був одинарним і чітким
+                if (f < 230) return;
+
+                // 2. ОДИНАРНИЙ ТИБЕТСЬКИЙ ГОНГ — на помилку або таймаут
+                const dur = 0.26;
+                const gongPartials = new Array(340, 515, 790);
+                const gongAmps = new Array(0.55, 0.35, 0.20);
+
+                gongPartials.forEach(function(freq, idx) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + dur);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(gongAmps.at(idx), now + 0.008);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + dur + 0.02);
+                });
+            }
+        };
+
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume().then(play);
+        } else {
+            play();
+        }
     } catch(e) {}
 }
 
