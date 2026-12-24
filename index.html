@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-   <title>Андрійкова Читаночка Witty Newf 2026</title>
+   <title>Андрійкова Читаночка Witty Newf 2026_2</title>
 
    
       <style>
@@ -350,7 +350,14 @@
     <h3 class="light-heading" style="margin:16px 0 4px 0; text-align:left;">3. Пам’ять на периферії уваги (останні 10 сеансів)</h3>
     <div id="tablePeriphContainer" class="sticky-table-wrap"></div>
 
+    <h3 class="light-heading" style="margin:16px 0 4px 0; text-align:left;">4. Протокол поточного сеансу (кроки та відповіді)</h3>
+    <div id="protocolTableContainer" style="overflow-x:auto; max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px;"></div>
+
+    <h3 class="light-heading" style="margin:16px 0 4px 0; text-align:left;">5. Складні слова поточного сеансу</h3>
+
+
     <h3 class="light-heading" style="margin:16px 0 4px 0; text-align:left;">4. Складні слова поточного сеансу</h3>
+
     <div id="tableSessionDiffContainer" style="overflow-x:auto; max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px;"></div>
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px 0; padding: 10px 12px; background: var(--box-bg); color: var(--box-text); border: 1px solid var(--border); border-radius: 8px; flex-wrap: wrap; gap: 8px;">
@@ -943,37 +950,74 @@ function next(isFirst = false) {
     if (!wordsSeenTarget.includes(targetW)) { wordsSeenTarget.push(targetW); }
     document.getElementById('target-instr').innerText = "ЗНАЙДИ: " + catNow.toUpperCase();
     const cont = document.getElementById('words-cont'); cont.innerHTML = '';
-    let displaySet = [{w:targetW, ok:true}]; let backgroundWords = []; 
-    
-    const bgSel = Array.from(document.querySelectorAll('input[name="bg_cats"]:checked'))
-        .map(c => c.value)
-        .filter(c => c !== catNow);
 
-    bgSel.forEach(c => { 
-        if(db[c]) { 
-            let bgData = getBackgroundWords(c); 
-            let fBg = bgData.availableBg.filter(w => w.toLowerCase() !== targetW.toLowerCase()); 
-            backgroundWords = backgroundWords.concat(fBg.map(w => ({word: w, cat: c}))); 
-        } 
-    });
-    if (backgroundWords.length === 0 && bgSel.length > 0) {
-        bgSel.forEach(c => {
-            if(db[c]) {
-                let fAll = db[c].filter(w => w.toLowerCase() !== targetW.toLowerCase());
-                backgroundWords = backgroundWords.concat(fAll.map(w => ({word: w, cat: c})));
-            }
-        });
+
+
+
+
+
+     let displaySet = [{w:targetW, ok:true}];
+    let currentStepBgWords = [];
+    let rCountVal = parseInt(document.getElementById('rCount').value) || 4;
+
+    const bgSelRaw = Array.from(document.querySelectorAll('input[name="bg_cats"]:checked'))
+        .map(c => c.value)
+        .filter(c => c !== catNow && db[c]);
+
+    // Функція визначення граматичного пріоритету словника за його назвою
+    function getGrammarPriority(catName) {
+        let name = catName.toLowerCase();
+        if (/іменник|noun|ім\b/.test(name)) return 1;
+        if (/дієслов|verb|дієсл\b/.test(name)) return 2;
+        if (/прикметник|adj|прикм\b/.test(name)) return 3;
+        if (/прислівник|adv|присл\b/.test(name)) return 4;
+        return 5; // Інші словники йдуть після основних 4 груп
     }
-    let currentStepBgWords = []; let rCountVal = parseInt(document.getElementById('rCount').value) || 4;
-    while(displaySet.length < rCountVal && backgroundWords.length > 0) {
-        let rIndex = Math.floor(Math.random() * backgroundWords.length); let rObj = backgroundWords[rIndex];
-        if(!displaySet.find(x => x.w === rObj.word)) {
-            displaySet.push({w:rObj.word, ok:false}); currentStepBgWords.push(rObj.word);
-            if (!wordsSeenBackground.includes(rObj.word)) { wordsSeenBackground.push(rObj.word); }
-            markBgWordAsUsed(rObj.cat, rObj.word); 
+
+    // Сортуємо обрані фонові словники у порядку: Іменники -> Дієслова -> Прикметники -> Прислівники
+    const orderedBgCats = bgSelRaw.slice().sort((a, b) => getGrammarPriority(a) - getGrammarPriority(b));
+
+    // Готуємо окремі кошики слів для кожного фонового словника
+    let catPools = orderedBgCats.map(c => {
+        let bgData = getBackgroundWords(c);
+        let words = bgData.availableBg.filter(w => w.toLowerCase() !== targetW.toLowerCase());
+        if (words.length === 0) {
+            words = db[c].filter(w => w.toLowerCase() !== targetW.toLowerCase());
         }
-        backgroundWords.splice(rIndex, 1);
+        return { cat: c, words: words.slice() };
+    }).filter(p => p.words.length > 0);
+
+    // Циклічно (по колу) беремо по 1 слову з кожного словника, поки не наберемо потрібну кількість рядків
+    let addedInCycle = true;
+    while (displaySet.length < rCountVal && catPools.length > 0 && addedInCycle) {
+        addedInCycle = false;
+        for (let i = 0; i < catPools.length; i++) {
+            if (displaySet.length >= rCountVal) break;
+            let poolObj = catPools.at(i);
+            while (poolObj.words.length > 0) {
+                let rIdx = Math.floor(Math.random() * poolObj.words.length);
+                let candWord = poolObj.words.at(rIdx);
+                poolObj.words.splice(rIdx, 1);
+
+                if (!displaySet.some(x => x.w.toLowerCase() === candWord.toLowerCase())) {
+                    displaySet.push({ w: candWord, ok: false });
+                    currentStepBgWords.push(candWord);
+                    if (!wordsSeenBackground.includes(candWord)) {
+                        wordsSeenBackground.push(candWord);
+                    }
+                    markBgWordAsUsed(poolObj.cat, candWord);
+                    addedInCycle = true;
+                    break;
+                }
+            }
+        }
     }
+
+
+
+
+
+
      sessionProtocol.push({ step: totalTasksCounter + 1, type: isFromQueue ? "Повтор (+7)" : "Пул", target: targetW, bgWords: currentStepBgWords.join(", "), result: "Пропуск", time: 0 });
     displaySet.sort(() => Math.random() - 0.5);
 
@@ -2088,6 +2132,40 @@ function endAll() {
         const c3 = document.getElementById('tablePeriphContainer');
         if (c2) c2.innerHTML = buildMemTableHTML(true);
         if (c3) c3.innerHTML = buildMemTableHTML(false);
+
+        // === ПРОТОКОЛ ПОТОЧНОГО СЕАНСУ ===
+        let protoHTML = '<table style="width:100%; border-collapse:collapse; font-size:12px;">' +
+            '<thead><tr style="background:var(--box-bg); color:var(--box-text);">' +
+                '<th style="padding:5px 4px; width:36px;">Крок</th>' +
+                '<th style="padding:5px 4px; width:44px;">Джер.</th>' +
+                '<th style="padding:5px 6px; text-align:left;">Цільове слово</th>' +
+                '<th style="padding:5px 6px; text-align:left;">Фонові слова</th>' +
+                '<th style="padding:5px 4px; width:36px;">Рез.</th>' +
+                '<th style="padding:5px 4px; width:48px;">МС</th>' +
+            '</tr></thead><tbody>';
+
+        (sessionProtocol || []).forEach(function(p) {
+            let isSuccess = p.result && p.result.startsWith("Успіх");
+            let isError = p.result && p.result.startsWith("Помилка");
+            let resMark = isSuccess ? '+' : (isError ? '-' : '0');
+            let resColor = isSuccess ? '#27ae60' : (isError ? '#e74c3c' : '#e67e22');
+            let shortSource = (p.type && p.type.includes("+7")) ? "+7" : ((p.type === "Пул") ? "Пул" : (p.type || ""));
+
+            protoHTML += '<tr>' +
+                '<td style="padding:4px; border-bottom:1px solid var(--border);">' + p.step + '</td>' +
+                '<td style="padding:4px; border-bottom:1px solid var(--border);">' + shortSource + '</td>' +
+                '<td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:left;"><b>' + (p.target || "") + '</b></td>' +
+                '<td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:left; opacity:0.85;">' + (p.bgWords || "") + '</td>' +
+                '<td style="padding:4px; border-bottom:1px solid var(--border); font-weight:900; font-size:15px; color:' + resColor + ';">' + resMark + '</td>' +
+                '<td style="padding:4px; border-bottom:1px solid var(--border);"><b>' + (p.time || 0) + '</b></td>' +
+            '</tr>';
+        });
+        protoHTML += '</tbody></table>';
+        const cProto = document.getElementById('protocolTableContainer');
+        if (cProto) cProto.innerHTML = protoHTML;
+
+
+
 
         // === ТАБЛИЦЯ 4: СКЛАДНІ СЛОВА ПОТОЧНОГО СЕАНСУ ===
         let t4HTML = '<table style="width:100%; border-collapse:collapse; font-size:14px;">' +
