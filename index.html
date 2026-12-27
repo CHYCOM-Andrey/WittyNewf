@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-   <title>Андрійкова Читаночка Witty Newf 2026_3</title>
+   <title>Андрійкова Читаночка Witty Newf 2026_6</title>
 
    
       <style>
@@ -231,21 +231,32 @@
         </div>
     </div>
 
+  
+
+
     <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-        <div style="flex:1; min-width: 165px;">
+        <div style="flex:1; min-width: 160px;">
             <input type="file" id="fileInput" multiple accept=".txt" style="display:none" onchange="handleFileSelect(this)">
             <button class="btn-row2-framed" onclick="document.getElementById('fileInput').click()">📂 Завантажити словники</button>
         </div>
-        <div style="flex:1; min-width: 165px;">
+        <div style="flex:1; min-width: 160px;">
             <button class="btn-row2-framed" onclick="exportDictionary()">📥 Зберегти складні слова</button>
         </div>
-        <div style="flex:1; min-width: 165px;">
+        <div style="flex:1; min-width: 160px;">
             <input type="file" id="diffImportInput" accept=".txt" style="display:none" onchange="importEditedDictionary(this)">
             <button class="btn-row2-framed" onclick="document.getElementById('diffImportInput').click()">📤 Завантажити редагований</button>
         </div>
+        <div style="flex:1; min-width: 160px;">
+            <input type="file" id="summaryDiffInput" multiple accept=".txt" style="display:none" onchange="buildSummaryDifficultDictionary(this)">
+            <button class="btn-row2-framed" onclick="document.getElementById('summaryDiffInput').click()">📚 Зведений словник складних</button>
+        </div>
     </div>
 
-    <div id="catBox">Словники не завантажені</div>
+ 
+
+
+
+   <div id="catBox">Словники не завантажені</div>
 
     <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 2.4fr 0.65fr; gap: 6px; margin-top: 8px;">
         <div class="setup-box">
@@ -759,43 +770,55 @@ function deleteDictionary(k) {
 
 
 
+
 function buildCategoryUI() {
     const cont = document.getElementById('catBox'); if (!cont) return;
     if (!Object.keys(db).length) { cont.innerHTML = "Словники не завантажені"; return; }
-    cont.innerHTML = "<div style='display: contents; font-weight: bold; text-align: center;'><span style='text-align: left;'>Категорія (Вивчено / Всього)</span><span>🎯 Ціль</span><span>Bg Фон</span><span>🗑️</span></div>";
+    cont.innerHTML = "<div style='display: contents; font-weight: bold; text-align: center;'><span style='text-align: left;'>Категорія (Осв. / Скл. / Всього)</span><span>🎯 Ціль</span><span>Bg Фон</span><span>🗑️</span></div>";
     const s = {};
     try { Object.assign(s, JSON.parse(localStorage.getItem("cfg_" + currentUser)) || {}); } catch(e){}
     Object.keys(db).forEach(k => {
         let ic = s.c ? s.c.includes(k) : true; let ib = s.bg ? s.bg.includes(k) : true;
         let totalCount = db[k].length;
         let learnedCount = userLearned[k] ? userLearned[k].length : 0;
-        let statusText = totalCount > 500 ? (learnedCount + " / " + totalCount) : ("всі / " + totalCount);
+        let diffCount = userDifficult[k] ? Object.keys(userDifficult[k]).length : 0;
+        let statusText = learnedCount + " / " + diffCount + " / " + totalCount;
         cont.innerHTML += "<span style='text-align: left; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;'><b>" + k + "</b> (" + statusText + ")</span>" +
             "<input type='checkbox' name='cats' value='" + k + "' " + (ic?'checked':'') + " onchange='saveS()' style='width:18px; height:18px; margin:auto; cursor:pointer;'>" +
             "<input type='checkbox' name='bg_cats' value='" + k + "' " + (ib?'checked':'') + " onchange='saveS()' style='width:18px; height:18px; margin:auto; cursor:pointer;'>" +
             "<button class='btn-del-sm' onclick='deleteDictionary(\"" + k + "\")'>❌</button>";
     });
 }
+
+
+
 function saveS() { if (currentUser) saveUserFolder(); }
 function updateTheme() { document.getElementById('mainBody').className = 'theme-' + document.getElementById('thSel').value; }
 
 function getWordsFromSlidingWindow(cName) {
     let all = db[cName] || [];
-    if (all.length <= 500) {
-        return [...all];
+    let diffMap = userDifficult[cName] || {};
+    
+    // Виключаємо слова Частини 3 (archived: true) із тренувального пулу цього лексикону
+    let activeAll = all.filter(w => {
+        let entry = diffMap[w.toLowerCase().trim()];
+        return !(entry && typeof entry === 'object' && entry.archived === true);
+    });
+
+    if (activeAll.length <= 500) {
+        return [...activeAll];
     }
     let learned = userLearned[cName] || [];
-    let unlearned = all.filter(w => !learned.includes(w.toLowerCase()));
+    let unlearned = activeAll.filter(w => !learned.includes(w.toLowerCase()));
     
-    if (unlearned.length === 0 && all.length > 0) {
+    if (unlearned.length === 0 && activeAll.length > 0) {
         userLearned[cName] = [];
         saveUserFolder();
-        unlearned = [...all];
+        unlearned = [...activeAll];
     }
     return unlearned.slice(0, 200);
 }
 
-let activeSessionWindow = [];
 
 function getBackgroundWords(cName) {
     let all = db[cName] || [];
@@ -864,12 +887,12 @@ function startGame() {
 
     activeSessionWindow = getWordsFromSlidingWindow(catNow);
     
-    // Відбираємо складні слова цієї категорії, заплановані на 1-й, 3-й або 7-й сеанс
+     // Відбираємо складні слова Частини 2 цієї категорії, заплановані на 1-й, 3-й або 5-й контрольні сеанси
     let dueDifficultWords = [];
     if (userDifficult[catNow]) {
         Object.keys(userDifficult[catNow]).forEach(wKey => {
             let item = userDifficult[catNow][wKey];
-            if (typeof item === 'object' && item.dueSessions && item.dueSessions.includes(currentSessionNum)) {
+            if (typeof item === 'object' && !item.archived && item.dueSessions && item.dueSessions.includes(currentSessionNum)) {
                 dueDifficultWords.push(item.original || wKey);
             } else if (typeof item === 'number' && item > 0) {
                 dueDifficultWords.push(wKey);
@@ -886,6 +909,7 @@ function startGame() {
     });
 
     pool = combinedPool.sort(() => Math.random() - 0.5);
+
     
     stats = {ok:0, err:0, skip:0, choiceErr:0}; 
     totalTasksCounter = 0;
@@ -1398,38 +1422,33 @@ function drawHighResOscillogram(canvas, samples, totalSlots, colorMain, colorHig
 }
 
 
+
+
 function handleSuccessWord() {
     clearTimeout(pT); stats.ok++;
     let cleanTarget = targetW.toLowerCase().trim();
     
-    // Якщо слово було у СЛОВНИКУ складних слів — фіксуємо успішне засвоєння
+    // Якщо слово було у СЛОВНИКУ складних слів (Частина 2) — при правильній відповіді у черговому контрольному сеансі одразу списуємо його як засвоєне!
     if (userDifficult[catNow] && userDifficult[catNow][cleanTarget]) {
         let entry = userDifficult[catNow][cleanTarget];
-        if (typeof entry === 'object') {
+        if (typeof entry === 'object' && !entry.archived) {
             let currentSess = userCatSessions[catNow] || 1;
-            // Видаляємо поточний сеанс із графіка повторень (1-й, 3-й, 7-й)
-            if (entry.dueSessions) {
-                entry.dueSessions = entry.dueSessions.filter(s => s > currentSess);
-            }
-            // Якщо всі заплановані сеанси пройдено без помилок — автоматично видаляємо слово зі словника
-            if (!entry.dueSessions || entry.dueSessions.length === 0) {
+            // Якщо це контрольний сеанс (після сеансу додавання) — видаляємо слово зі словника як засвоєне
+            if (entry.addedSession && currentSess > entry.addedSession) {
                 delete userDifficult[catNow][cleanTarget];
             }
-        } else {
+        } else if (typeof entry !== 'object') {
             delete userDifficult[catNow][cleanTarget];
         }
     }
 
-    if (db[catNow] && db[catNow].length > 500) {
+        if (db[catNow]) {
         if (!userLearned[catNow]) { userLearned[catNow] = []; }
         if (!userLearned[catNow].includes(cleanTarget)) { userLearned[catNow].push(cleanTarget); }
     }
+
     saveUserFolder(); upUI(); next();
 }
-
-
-
-
 
 function runTimer(total, green) {
     clearTimeout(pT); 
@@ -1449,18 +1468,46 @@ function addWordToDifficult(word, reason) {
     let cleanWord = word.toLowerCase().trim();
     if (!userDifficult[catNow]) { userDifficult[catNow] = {}; }
     let currentSess = userCatSessions[catNow] || 1;
-    
-    userDifficult[catNow][cleanWord] = {
-        original: word.trim(),
-        reason: reason,
-        addedDate: new Date().toLocaleDateString(),
-        dueSessions: [currentSess + 1, currentSess + 3, currentSess + 7]
-    };
+    let existing = userDifficult[catNow][cleanWord];
+
+    if (existing && typeof existing === 'object') {
+        if (existing.archived) return; // Вже у Частині 3 (неосвоєні)
+
+        // Якщо слово помилково прочитано вже на наступному контрольному сеансі (не в день додавання)
+        if (existing.addedSession && currentSess > existing.addedSession) {
+            // Залишаємо лише майбутні контрольні точки (+1, +3, +5)
+            let remaining = (existing.dueSessions || []).filter(s => s > currentSess);
+            if (remaining.length === 0) {
+                // Усі 3 контрольні сеанси (+1, +3, +5) вичерпано, слово все одно не вивчене -> переводимо у Частину 3!
+                existing.archived = true;
+                existing.reason = "Неосвоєне (3+ контрольні сеанси)";
+                existing.archivedDate = new Date().toLocaleDateString();
+            } else {
+                existing.dueSessions = remaining;
+                existing.reason = reason;
+            }
+        } else {
+            // Повторна помилка у межах того самого поточного сеансу
+            existing.reason = reason;
+        }
+    } else {
+        // Перша фіксація складного слова (Частина 1 -> заплановано на +1, +3, +5 сеанси)
+        userDifficult[catNow][cleanWord] = {
+            original: word.trim(),
+            reason: reason,
+            addedDate: new Date().toLocaleDateString(),
+            addedSession: currentSess,
+            dueSessions: [currentSess + 1, currentSess + 3, currentSess + 5],
+            archived: false
+        };
+    }
 
     if (!sessionDifficultList.some(w => w.toLowerCase() === cleanWord)) {
         sessionDifficultList.push(word.trim());
     }
 }
+
+
 
 function planDelayedWord(word) {
     let cleanWord = word.toString().trim();
@@ -1728,112 +1775,191 @@ function generateMemoryAnalyticsHTML(title, records) {
 
 function exportDictionary() {
     if (!currentUser) return;
+    
+    // Визначаємо, для якого саме лексикону зберігаємо складні слова
+    let targetCat = catNow;
+    if (!targetCat) {
+        const checked = document.querySelector('input[name="cats"]:checked');
+        if (checked) targetCat = checked.value;
+    }
+    if (!targetCat) {
+        const catsWithDiff = Object.keys(userDifficult).filter(c => userDifficult[c] && Object.keys(userDifficult[c]).length > 0);
+        if (catsWithDiff.length > 0) targetCat = catsWithDiff[0];
+    }
+    if (!targetCat || !userDifficult[targetCat] || Object.keys(userDifficult[targetCat]).length === 0) {
+        return alert("Для обраного словника наразі немає складних слів для збереження.");
+    }
+
     let now = new Date();
     let timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    let fileContent = "==========================================================================\n";
-    fileContent += "  ПЕРСОНАЛЬНИЙ СЛОВНИК СКЛАДНИХ СЛІВ\n";
-    fileContent += "  Учень: " + currentUser.toUpperCase() + " | Дата: " + now.toLocaleDateString() + " | Час: " + timeStr + "\n";
-    fileContent += "==========================================================================\n\n";
+    let currentSess = userCatSessions[targetCat] || 1;
+    let totalInLexicon = db[targetCat] ? db[targetCat].length : 0;
+    let learnedCount = userLearned[targetCat] ? userLearned[targetCat].length : 0;
 
+    let part1 = [], part2 = [], part3 = [];
+    let catDiff = userDifficult[targetCat];
 
-    fileContent += "📊 ПРОГРЕС ПО КАТЕГОРІЯХ (Вивчено / Складних / Всього):\n";
-    fileContent += "--------------------------------------------------------------------------\n";
-    let allCats = Object.keys(db);
-    if (allCats.length === 0) {
-        fileContent += "Завантажених словників немає.\n";
-    } else {
-        let maxCatLen = Math.max(...allCats.map(c => c.length), 25);
-        
-        allCats.forEach(c => {
-            let total = db[c].length;
-            let learned = userLearned[c] ? userLearned[c].length : 0;
-            let diffCount = userDifficult[c] ? Object.keys(userDifficult[c]).length : 0;
-            
-            let colName = ("• " + c + ":").padEnd(maxCatLen + 4, " ");
-            let colLearned = ("вивчено " + learned).padEnd(14, " ");
-            let colDiff = ("| складних " + diffCount).padEnd(16, " ");
-            let colTotal = "| всього " + total;
-            
-            fileContent += colName + colLearned + colDiff + colTotal + "\n";
-        });
-    }
-    fileContent += "\n==========================================================================\n";
-    fileContent += "⚠️ СЛОВА ДЛЯ ПОВТОРЕННЯ УЧНЯ " + currentUser.toUpperCase() + ":\n";
-    fileContent += "==========================================================================\n\n";
+    Object.keys(catDiff).forEach(function(wKey) {
+        let item = catDiff[wKey];
+        let origWord = (typeof item === 'object' && item.original) ? item.original : wKey;
+        let reason = (typeof item === 'object' && item.reason) ? item.reason : "Помилка";
 
-    let hasData = false;
-    Object.keys(userDifficult).forEach(function(cat) {
-        if (!db[cat]) return;
-        let words = Object.keys(userDifficult[cat]);
-        if (words.length > 0) {
-            hasData = true;
-            fileContent += "[КАТЕГОРІЯ: " + cat + "]\n";
-            words.forEach(function(wKey) {
-                let item = userDifficult[cat][wKey];
-                let origWord = (typeof item === 'object' && item.original) ? item.original : wKey;
-                let reason = (typeof item === 'object' && item.reason) ? item.reason : "Помилка";
-                fileContent += origWord + "  # (" + reason + ")\n";
-            });
-            fileContent += "\n";
+        if (typeof item === 'object' && item.archived) {
+            part3.push(origWord + "  # (" + reason + ")");
+        } else if (typeof item === 'object' && item.addedSession === currentSess) {
+            part1.push(origWord + "  # (" + reason + ")");
+        } else {
+            let nextDue = (typeof item === 'object' && item.dueSessions && item.dueSessions.length > 0)
+                ? "наст. повтор на сеансі №" + item.dueSessions[0]
+                : reason;
+            part2.push(origWord + "  # (" + nextDue + ")");
         }
     });
 
-    if (!hasData) {
-        fileContent += "Наразі словник складних слів порожній.\n";
-    }
+    let fileContent = "==========================================================================\n";
+    fileContent += "  СЛОВНИК СКЛАДНИХ СЛІВ ДО ЛЕКСИКОНУ: " + targetCat.toUpperCase() + "\n";
+    fileContent += "  Учень: " + currentUser.toUpperCase() + " | Дата: " + now.toLocaleDateString() + " | Час: " + timeStr + "\n";
+    fileContent += "  Прогрес лексикону: вивчено " + learnedCount + " із " + totalInLexicon + " | Складних: " + (part1.length + part2.length + part3.length) + "\n";
+    fileContent += "==========================================================================\n";
+    fileContent += "[КАТЕГОРІЯ: " + targetCat + "]\n\n";
+
+    fileContent += "=== ЧАСТИНА 1: СКЛАДНІ СЛОВА ПОТОЧНОГО СЕАНСУ (" + part1.length + ") ===\n";
+    fileContent += (part1.length > 0 ? part1.join("\n") : "(Порожньо)") + "\n\n";
+
+    fileContent += "=== ЧАСТИНА 2: НА ПОВТОРЕННІ З ПОПЕРЕДНІХ СЕАНСІВ — +1, +3, +5 (" + part2.length + ") ===\n";
+    fileContent += (part2.length > 0 ? part2.join("\n") : "(Порожньо)") + "\n\n";
+
+    fileContent += "=== ЧАСТИНА 3: НЕОСВОЄНІ СЛОВА — ВИКЛЮЧЕНІ З ТРЕНУВАНЬ (" + part3.length + ") ===\n";
+    fileContent += (part3.length > 0 ? part3.join("\n") : "(Порожньо)") + "\n";
 
     const blob = new Blob([fileContent], { type: "text/plain;charset=utf-8" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = currentUser.toLowerCase() + "_skladni_slova.txt";
+    let safeCatName = targetCat.replace(/[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9_-]/g, '_');
+    link.download = currentUser.toLowerCase() + "_skladni_" + safeCatName + ".txt";
     link.click();
 }
 
 function importEditedDictionary(input) {
-    const file = input.files;
+    const file = input.files[0];
     if (!file || !currentUser) return;
     const reader = new FileReader();
     reader.onload = function(e) {
         const lines = e.target.result.split(/[\r\n]+/);
-        let newDifficult = {};
         let currentCat = "";
+        let updatedCatMap = {};
+        let currentSection = 1;
         let count = 0;
 
         lines.forEach(line => {
             let trimmed = line.trim();
-            if (!trimmed || trimmed.startsWith("=") || trimmed.startsWith("-") || trimmed.startsWith("📊") || trimmed.startsWith("⚠️") || trimmed.startsWith("•") || trimmed.startsWith("Учень:") || trimmed.startsWith("ПЕРСОНАЛЬНИЙ")) return;
+            if (!trimmed || trimmed.startsWith("=") || trimmed.startsWith("-") || trimmed.startsWith("СЛОВНИК СКЛАДНИХ") || trimmed.startsWith("Учень:") || trimmed.startsWith("Прогрес") || trimmed === "(Порожньо)") return;
             
+            if (trimmed.startsWith("=== ЧАСТИНА 1")) { currentSection = 1; return; }
+            if (trimmed.startsWith("=== ЧАСТИНА 2")) { currentSection = 2; return; }
+            if (trimmed.startsWith("=== ЧАСТИНА 3")) { currentSection = 3; return; }
+
             let catMatch = trimmed.match(/^\[КАТЕГОРІЯ:\s*(.+?)\]$/i);
             if (catMatch) {
-                currentCat = catMatch.trim();
-                if (!newDifficult[currentCat]) newDifficult[currentCat] = {};
+                currentCat = catMatch[1].trim();
                 return;
             }
 
             if (currentCat) {
-                let wordPart = trimmed.split("#").trim();
+                let wordPart = trimmed.split("#")[0].trim();
                 if (wordPart.length > 0) {
                     let cleanKey = wordPart.toLowerCase();
                     let oldEntry = (userDifficult[currentCat] && userDifficult[currentCat][cleanKey]) ? userDifficult[currentCat][cleanKey] : null;
                     let currentSess = userCatSessions[currentCat] || 1;
-                    newDifficult[currentCat][cleanKey] = (typeof oldEntry === 'object' && oldEntry !== null) ? oldEntry : {
-                        original: wordPart,
-                        reason: "Після редагування",
-                        addedDate: new Date().toLocaleDateString(),
-                        dueSessions: [currentSess + 1, currentSess + 3, currentSess + 7]
-                    };
+
+                    if (oldEntry && typeof oldEntry === 'object') {
+                        oldEntry.archived = (currentSection === 3);
+                        updatedCatMap[cleanKey] = oldEntry;
+                    } else {
+                        updatedCatMap[cleanKey] = {
+                            original: wordPart,
+                            reason: currentSection === 3 ? "Неосвоєне" : "Після редагування",
+                            addedDate: new Date().toLocaleDateString(),
+                            addedSession: currentSess,
+                            dueSessions: [currentSess + 1, currentSess + 3, currentSess + 5],
+                            archived: (currentSection === 3)
+                        };
+                    }
                     count++;
                 }
             }
         });
 
-        userDifficult = newDifficult;
-        saveUserFolder();
-        alert("Словник складних слів учня " + currentUser + " оновлено! Залишено слів: " + count);
+        if (currentCat) {
+            userDifficult[currentCat] = updatedCatMap;
+            saveUserFolder();
+            alert("Словник складних слів для лексикону «" + currentCat + "» оновлено! Залишено слів: " + count);
+        } else {
+            alert("Не знайдено заголовок [КАТЕГОРІЯ: ...] у файлі.");
+        }
         input.value = "";
     };
     reader.readAsText(file, "UTF-8");
 }
+
+function buildSummaryDifficultDictionary(input) {
+    const files = input.files;
+    if (!files || !files.length) return;
+
+    let loadedFiles = 0;
+    let collectedWords = [];
+    let seenLower = new Set();
+
+    // Якщо у базі вже є Зведений словник складних — зберігаємо його наявні слова без дублювання
+    const summaryName = "Зведений_Складні";
+    if (db[summaryName]) {
+        db[summaryName].forEach(w => {
+            let low = w.toLowerCase().trim();
+            if (!seenLower.has(low)) {
+                seenLower.add(low);
+                collectedWords.push(w.trim());
+            }
+        });
+    }
+
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const lines = e.target.result.split(/[\r\n]+/);
+            lines.forEach(line => {
+                let trimmed = line.trim();
+                // Пропускаємо всі службові заголовки, розділювачі та порожні позначки
+                if (!trimmed || trimmed.startsWith("=") || trimmed.startsWith("-") || trimmed.startsWith("СЛОВНИК СКЛАДНИХ") || trimmed.startsWith("ПЕРСОНАЛЬНИЙ") || trimmed.startsWith("Учень:") || trimmed.startsWith("Прогрес") || trimmed.startsWith("[КАТЕГОРІЯ:") || trimmed.startsWith("===") || trimmed.startsWith("📊") || trimmed.startsWith("⚠️") || trimmed.startsWith("•") || trimmed === "(Порожньо)") return;
+
+                let wordPart = trimmed.split("#")[0].trim();
+                let low = wordPart.toLowerCase();
+                if (wordPart.length > 0 && !seenLower.has(low)) {
+                    seenLower.add(low);
+                    collectedWords.push(wordPart);
+                }
+            });
+
+            loadedFiles++;
+            if (loadedFiles === files.length) {
+                if (collectedWords.length > 0) {
+                    db[summaryName] = collectedWords;
+                    try { localStorage.setItem('trainer_custom_db', JSON.stringify(db)); } catch(err) {}
+                    buildCategoryUI();
+                    alert("Зведений словник складних слів («" + summaryName + "») оновлено!\nУсього унікальних слів для опрацювання: " + collectedWords.length);
+                } else {
+                    alert("У вибраних файлах не знайдено слів для імпорту.");
+                }
+                input.value = "";
+            }
+        };
+        reader.readAsText(file, "UTF-8");
+    }
+}
+
+
+
+
 
 function upUI() { 
     document.getElementById('cnt-ok').innerText = stats.ok; 
@@ -1842,9 +1968,14 @@ function upUI() {
 }
 
 function unlockResultsAndSave() {
-    saveRollingDifficultBackup();
     document.getElementById('pre-results-gate').classList.add('hidden');
     document.getElementById('final-stats').classList.remove('hidden');
+    try {
+        saveUserFolder();
+        saveRollingDifficultBackup();
+        exportDictionary();
+        exportArchiveCSV(true); // Автоматичний експорт оновленого CSV учня
+    } catch(e) {}
 }
 
 
@@ -1879,67 +2010,79 @@ function calcMemMetrics(records) {
     return res;
 }
 
-function exportArchiveCSV() {
+function exportArchiveCSV(isAuto = false) {
     if (!currentUser) return;
     let history = [];
-    try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) {}
-    if (!history.length) return alert("Архів учня порожній.");
+    try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) { history = []; }
+    if (!history.length) {
+        if (!isAuto) alert("Архів сеансів учня " + currentUser + " порожній!");
+        return;
+    }
 
-    let csv = "\uFEFF"; // BOM для коректного відображення кирилиці та значків в Excel
+    let csvRows = [];
+    csvRows.push([
+        "№ сеансу", "Дата", "Час", "Учень", "Словник", "Режим", "Рівень", "Рядків",
+        "Всього завдань", "Правильно", "Точність (%)", "Середній час (мс)",
+        "Похибки мовлення", "% Похибок", "Помилки вибору", "% Вибору",
+        "Фокус Всього", "Фокус Запам. (%)", "Фокус Наявні (+)", "Фокус Наявні (мс)", "Фокус Наявні (-)", "Фокус Наявні (?)",
+        "Фокус Відсутні (+)", "Фокус Відсутні (мс)", "Фокус Відсутні (-)", "Фокус Відсутні (?)",
+        "Периф. Всього", "Периф. Запам. (%)", "Периф. Наявні (+)", "Периф. Наявні (мс)", "Периф. Наявні (-)", "Периф. Наявні (?)",
+        "Периф. Відсутні (+)", "Периф. Відсутні (мс)", "Периф. Відсутні (-)", "Периф. Відсутні (?)"
+    ].join(";"));
 
-    // 1-й рядок шапки: Головні секції (33 стовпчики)
-    let row1 = [
-        "ЗАГАЛЬНІ ДАНІ", "", "", "",
-        "ПОТІК ЗАВДАНЬ (СТРІМ)", "", "", "", "", "", "",
-        "ПАМ'ЯТЬ У ФОКУСІ (РЕЛЕВАНТНІ)", "", "", "", "", "", "", "", "", "", "",
-        "ПАМ'ЯТЬ НА ПЕРИФЕРІЇ (ФОНОВІ)", "", "", "", "", "", "", "", "", "", ""
-    ];
+    history.forEach(function(h, index) {
+        let f = h.f || { pOk:0, pOkT:0, pErr:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aSkip:0 };
+        let p = h.p || { pOk:0, pOkT:0, pErr:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aSkip:0 };
+        
+        let total = parseInt(h.total) || 0;
+        let ok = parseInt(h.ok) || 0;
+        let accPct = total > 0 ? ((ok / total) * 100).toFixed(1).replace('.', ',') : "0,0";
+        
+        let hPoh = (h.poh !== undefined) ? h.poh : ((h.err || 0) + (h.skip || 0));
+        let hPohPct = String(h.pohPct || "0.0%").replace('%', '').replace('.', ',');
+        let hCh = h.chErr || 0;
+        let hChPct = String(h.chPct || "0.0%").replace('%', '').replace('.', ',');
+        let modeLabel = (h.mode === "З" || h.mode === "Г") ? "Звук" : ((h.mode === "Д") ? "Дотик" : "-");
 
-    // 2-й рядок шапки: Підгрупи
-    let row2 = [
-        "", "", "", "",
-        "", "", "", "", "", "", "",
-        "Наявні у сеансі", "", "", "", "",
-        "Відсутні у сеансі", "", "", "", "",
-        "Хиба",
-        "Наявні у сеансі", "", "", "", "",
-        "Відсутні у сеансі", "", "", "", "",
-        "Хиба"
-    ];
+        let fTot = f.pOk + f.pErr + f.pSkip + f.aOk + f.aErr + f.aSkip;
+        let fZap = fTot > 0 ? (((f.pOk + f.aOk) / fTot) * 100).toFixed(1).replace('.', ',') : "0,0";
 
-    // 3-й рядок шапки: Конкретні 33 колонки зі значками
-    let row3 = [
-        "Дата", "Час", "Словник", "Lines",
-        "Num", "✅", "МС", "❌", "МС", "⏳", "%❌⏳",
-        "✅", "МС", "❌", "МС", "⏳",
-        "✅", "МС", "❌", "МС", "⏳",
-        "%❌⏳",
-        "✅", "МС", "❌", "МС", "⏳",
-        "✅", "МС", "❌", "МС", "⏳",
-        "%❌⏳"
-    ];
+        let pTot = p.pOk + p.pErr + p.pSkip + p.aOk + p.aErr + p.aSkip;
+        let pZap = pTot > 0 ? (((p.pOk + p.aOk) / pTot) * 100).toFixed(1).replace('.', ',') : "0,0";
 
-    csv += row1.join(";") + "\n";
-    csv += row2.join(";") + "\n";
-    csv += row3.join(";") + "\n";
-
-    history.slice().reverse().forEach(h => {
-        let f = h.f || { pOk:0, pOkT:0, pErr:0, pErrT:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aErrT:0, aSkip:0, failPct:"-" };
-        let p = h.p || { pOk:0, pOkT:0, pErr:0, pErrT:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aErrT:0, aSkip:0, failPct:"-" };
-        let shortCat = (h.cat || "").slice(0, 12);
-        let row = [
-            h.d, h.t, shortCat, h.rows, h.total, h.ok, h.okT || 0, h.err, h.errT || 0, h.skip, h.stFail || "0.0%",
-            f.pOk, f.pOkT, f.pErr, f.pErrT, f.pSkip, f.aOk, f.aOkT, f.aErr, f.aErrT, f.aSkip, f.failPct,
-            p.pOk, p.pOkT, p.pErr, p.pErrT, p.pSkip, p.aOk, p.aOkT, p.aErr, p.aErrT, p.aSkip, p.failPct
-        ];
-        csv += row.join(";") + "\n";
+        csvRows.push([
+            index + 1,
+            h.d,
+            h.t,
+            '"' + currentUser.replace(/"/g, '""') + '"',
+            '"' + (h.cat || "").replace(/"/g, '""') + '"',
+            modeLabel,
+            h.strict || "80%",
+            h.rows || 4,
+            total,
+            ok,
+            accPct,
+            h.okT || 0,
+            hPoh,
+            hPohPct,
+            hCh,
+            hChPct,
+            fTot, fZap, f.pOk, f.pOkT || 0, f.pErr, f.pSkip, f.aOk, f.aOkT || 0, f.aErr, f.aSkip,
+            pTot, pZap, p.pOk, p.pOkT || 0, p.pErr, p.pSkip, p.aOk, p.aOkT || 0, p.aErr, p.aSkip
+        ].join(";"));
     });
 
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = currentUser.toLowerCase() + "_archive_sessions.csv";
-    link.click();
+    let csvContent = "\uFEFF" + csvRows.join("\r\n");
+    let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    let url = URL.createObjectURL(blob);
+    let a = document.createElement("a");
+    a.href = url;
+    let safeUser = currentUser.replace(/[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9_-]/g, '_');
+    a.download = "WittyNewf_" + safeUser + "_Stat.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
 }
 
 function endAll() {
@@ -2168,18 +2311,41 @@ function endAll() {
 
 
 
+        // === СКЛАДНІ СЛОВА ЛЕКСИКОНУ (3 ЧАСТИНИ) ===
+        let p1 = [], p2 = [], p3 = [];
+        let currentSessNum = userCatSessions[catNow] || 1;
+        let activeCatDiff = userDifficult[catNow] || {};
 
-        // === ТАБЛИЦЯ 4: СКЛАДНІ СЛОВА ПОТОЧНОГО СЕАНСУ ===
-        let t4HTML = '<table style="width:100%; border-collapse:collapse; font-size:14px;">' +
-            '<thead><tr style="background:var(--box-bg); color:var(--box-text);"><th style="padding:6px 10px; text-align:left;">Слово (пропущене або з помилкою у цьому сеансі)</th></tr></thead><tbody>';
-        if (!sessionDifficultList || sessionDifficultList.length === 0) {
-            t4HTML += '<tr><td style="padding:8px 10px; color:#27ae60; font-weight:bold;">✅ У цьому сеансі складних слів не зафіксовано!</td></tr>';
-        } else {
-            sessionDifficultList.forEach(function(w) {
-                t4HTML += '<tr><td style="padding:6px 10px; border-bottom:1px solid var(--border); text-align:left;"><b>' + w + '</b></td></tr>';
-            });
+        Object.keys(activeCatDiff).forEach(function(wKey) {
+            let item = activeCatDiff[wKey];
+            let origWord = (typeof item === 'object' && item.original) ? item.original : wKey;
+            if (typeof item === 'object' && item.archived) {
+                p3.push(origWord);
+            } else if (typeof item === 'object' && item.addedSession === currentSessNum) {
+                p1.push(origWord);
+            } else {
+                p2.push(origWord);
+            }
+        });
+
+        function renderDiffSection(title, wordsArr, colorHex) {
+            let sec = '<tr style="background:var(--box-bg); color:' + colorHex + ';"><th style="padding:6px 10px; text-align:left;">' + title + ' (' + wordsArr.length + ')</th></tr>';
+            if (wordsArr.length === 0) {
+                sec += '<tr><td style="padding:5px 10px; opacity:0.65; text-align:left;">Порожньо</td></tr>';
+            } else {
+                wordsArr.forEach(function(w) {
+                    sec += '<tr><td style="padding:5px 10px; border-bottom:1px solid var(--border); text-align:left;"><b>' + w + '</b></td></tr>';
+                });
+            }
+            return sec;
         }
-        t4HTML += '</tbody></table>';
+
+        let t4HTML = '<table style="width:100%; border-collapse:collapse; font-size:13.5px;"><tbody>' +
+            renderDiffSection("Частина 1: Складні слова поточного сеансу", p1, "#e67e22") +
+            renderDiffSection("Частина 2: На повторенні з попередніх сеансів (+1, +3, +5)", p2, "#2980b9") +
+            renderDiffSection("Частина 3: Неосвоєні слова (виключені з тренувань)", p3, "#e74c3c") +
+        '</tbody></table>';
+
         const c4 = document.getElementById('tableSessionDiffContainer');
         if (c4) c4.innerHTML = t4HTML;
     } catch (err) {
