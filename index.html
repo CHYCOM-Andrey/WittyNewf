@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-   <title>Андрійкова Читаночка Witty Newf 2026_6</title>
+   <title>Андрійкова Читаночка Witty Newf 2028</title>
 
    
       <style>
@@ -557,13 +557,24 @@ if ('speechSynthesis' in window) {
     };
 }
 
+function extractTargetText(rawLine) {
+    if (!rawLine) return "";
+    // Ділимо по довгому/середньому тире (— або –) або дефісу з пробілами (" - ")
+    let parts = rawLine.split(/\s*(?:[—–]|\s-\s)\s*/);
+    if (parts.length >= 3) {
+        return parts.at(1).trim(); // Середня частина — англійська фраза
+    }
+    return parts.at(0).trim(); // Перша частина — англійське слово
+}
+
 function speakEnglishBaritone(word) {
     // 1. Перевіряємо, чи увімкнена галочка "Голос підказок"
     const vt = document.getElementById('voiceToggle');
     if (vt && !vt.checked) return;
 
-    // 2. Витягуємо з тексту ТІЛЬКИ англійські слова (латиницю)
-    const latinWords = word.match(/[a-zA-Z]+(?:['-][a-zA-Z]+)*/g);
+    // 2. Витягуємо цільову фразу (середню частину для 3-складового рядка або 1-ше слово)
+    const targetPhrase = extractTargetText(word);
+    const latinWords = targetPhrase.match(/[a-zA-Z]+(?:['-][a-zA-Z]+)*/g);
     if (!latinWords || latinWords.length === 0) return;
 
     const textToSpeak = latinWords.join(' ');
@@ -593,6 +604,7 @@ function speakEnglishBaritone(word) {
         window.speechSynthesis.speak(utterance);
     } catch (e) {}
 }
+
 
 
 
@@ -1088,14 +1100,14 @@ function next(isFirst = false) {
     startContextualListening(targetW, displaySet.map(x => x.w));
 }
 
-
-// === ЧИСТИЙ МОДУЛЬ СЛУХАННЯ LBA75 (ПАУЗИ, ОЧИЩЕННЯ ПАМ'ЯТІ, ЗЕЛЕНА ІНДИКАЦІЯ) ===
+// === ЧИСТИЙ МОДУЛЬ СЛУХАННЯ LBA75 (ПАУЗИ, БУФЕР ФРАЗ, ЗЕЛЕНА ІНДИКАЦІЯ) ===
 let recEngine = null;
 let recDelayTimer = null;
 let isListeningWindowOpen = false;
 let currentExpectedWord = "";
 let lastProcessedResultIndex = 0;
 let windowDurationMs = 1500;
+let phraseSpokenBuffer = "";
 
 function setMicVisualIndicator(isActive) {
     const userCanvas = document.getElementById('canvasUser');
@@ -1112,11 +1124,11 @@ function setMicVisualIndicator(isActive) {
 function normalizeBilingualText(str) {
     if (!str) return "";
     return str
-        .split(/[—–-]/)[0]
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .replace(/[’ʼ`]/g, "'")
         .toLowerCase()
-        .replace(/[^a-zа-яіїєґ'\s]/g, '')
+        .replace(/[^a-zа-яіїєґ'\s-]/g, '')
+        .replace(/-/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
 }
@@ -1129,7 +1141,7 @@ function initSpeechListening() {
         if (panel) panel.classList.add('hidden');
         return;
     }
-      if (panel) {
+    if (panel) {
         panel.classList.remove('hidden');
         const canvases = panel.querySelectorAll('.spec-canvas');
         const boxes = panel.querySelectorAll('.spec-box');
@@ -1142,7 +1154,6 @@ function initSpeechListening() {
         }
     }
 
-
     setMicVisualIndicator(false);
 
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1151,12 +1162,11 @@ function initSpeechListening() {
     let initialLang = 'en-GB';
     const checkedCat = document.querySelector('input[name="cats"]:checked');
     if (checkedCat && db[checkedCat.value] && db[checkedCat.value].length > 0) {
-        let sampleWord = db[checkedCat.value][0].split(/[—–-]/)[0];
+        let sampleWord = (typeof extractTargetText === 'function') ? extractTargetText(db[checkedCat.value][0]) : db[checkedCat.value][0].split(/[—–-]/)[0];
         if (/[а-яіїєґ]/i.test(sampleWord)) initialLang = 'uk-UA';
     }
 
-
-     if (!recEngine) {
+    if (!recEngine) {
         recEngine = new SR();
         recEngine.lang = initialLang;
         recEngine.continuous = true;
@@ -1169,54 +1179,54 @@ function initSpeechListening() {
         };
 
         recEngine.onresult = function(event) {
-            let rawHeard = "";
-            for (let r = event.resultIndex; r < event.results.length; r++) {
-                rawHeard += event.results[r][0].transcript + " ";
+            let interimChunk = "";
+
+            for (let r = lastProcessedResultIndex; r < event.results.length; r++) {
+                let altText = normalizeBilingualText(event.results[r][0].transcript);
+                if (!altText) continue;
+                if (event.results[r].isFinal) {
+                    if (isListeningWindowOpen && !window.isStreamStopped && !isWaitingAfterError) {
+                        phraseSpokenBuffer = (phraseSpokenBuffer + " " + altText).trim();
+                    }
+                    lastProcessedResultIndex = r + 1;
+                } else {
+                    interimChunk += " " + altText;
+                }
             }
+
+            let fullSpoken = (phraseSpokenBuffer + " " + interimChunk).replace(/\s+/g, ' ').trim();
+            let targetPhraseRaw = extractTargetText(currentExpectedWord);
+            let cleanTarget = normalizeBilingualText(targetPhraseRaw);
+
             const sp = document.querySelector('#spectrum-panel .spec-title');
-            if (sp) sp.innerText = "👂 Почуто (" + recEngine.lang + "): " + rawHeard.trim();
+            if (sp) {
+                sp.innerText = "👂 Почуто: " + (fullSpoken || "...") + "  |  🎯 Ціль: " + cleanTarget;
+            }
 
             if (!isListeningWindowOpen || window.isStreamStopped || isWaitingAfterError) return;
-            
-            let cleanTarget = normalizeBilingualText(currentExpectedWord);
-            if (!cleanTarget) return;
+            if (!cleanTarget || !fullSpoken) return;
 
             let minSimilarity = parseFloat(document.getElementById('strictLevel')?.value) || 0.80;
             let isTargetMatched = false;
-            let startIdx = Math.max(event.resultIndex, lastProcessedResultIndex);
 
-            for (let r = startIdx; r < event.results.length; r++) {
-                for (let i = 0; i < event.results[r].length; i++) {
-                    let transcript = normalizeBilingualText(event.results[r][i].transcript);
-                    if (!transcript) continue;
+            // 1. Перевіряємо пряме входження фрази у потік мовлення
+            if (fullSpoken === cleanTarget || fullSpoken.includes(cleanTarget)) {
+                isTargetMatched = true;
+            } else if (minSimilarity < 1.0) {
+                // 2. Перевіряємо весь буфер або останні N слів (якщо дитина запиналась і виправилася)
+                let targetWords = cleanTarget.split(' ');
+                let spokenWords = fullSpoken.split(' ');
+                let tailPhrase = spokenWords.slice(-targetWords.length).join(' ');
 
-                    if (transcript === cleanTarget || transcript.includes(cleanTarget)) {
-                        isTargetMatched = true;
-                        break;
-                    }
-
-                    if (minSimilarity < 1.0) {
-                        if (calcWordSimilarity(transcript, cleanTarget) >= minSimilarity) {
-                            isTargetMatched = true;
-                            break;
-                        }
-                        let tokens = transcript.split(/\s+/);
-                        for (let t = 0; t < tokens.length; t++) {
-                            if (calcWordSimilarity(tokens[t], cleanTarget) >= minSimilarity) {
-                                isTargetMatched = true;
-                                break;
-                            }
-                        }
-                    }
-                    if (isTargetMatched) break;
+                if (calcWordSimilarity(fullSpoken, cleanTarget) >= minSimilarity ||
+                    calcWordSimilarity(tailPhrase, cleanTarget) >= minSimilarity) {
+                    isTargetMatched = true;
                 }
-                if (isTargetMatched) break;
             }
-
-            lastProcessedResultIndex = event.results.length;
 
             if (isTargetMatched) {
                 isListeningWindowOpen = false;
+                phraseSpokenBuffer = "";
                 setMicVisualIndicator(false);
                 let reactionTime = Math.round(performance.now() - wordStartTime);
                 sessionProtocol[sessionProtocol.length - 1].time = reactionTime;
@@ -1225,17 +1235,15 @@ function initSpeechListening() {
             }
         };
 
+
+
+
         recEngine.onerror = function(e) {
             const sp = document.querySelector('#spectrum-panel .spec-title');
-            if (sp) sp.innerText = "⚠️ Помилка мікрофона: " + (e ? e.error : "невідома");
+            if (sp && e && e.error !== 'no-speech' && e.error !== 'aborted') {
+                sp.innerText = "⚠️ Помилка мікрофона: " + e.error;
+            }
         };
-
-
-
-
-
-
-        recEngine.onerror = function() {};
 
         recEngine.onend = function() {
             lastProcessedResultIndex = 0;
@@ -1249,12 +1257,14 @@ function initSpeechListening() {
 
     isListeningWindowOpen = false;
     lastProcessedResultIndex = 0;
+    phraseSpokenBuffer = "";
     try { recEngine.start(); } catch(e) {}
 }
 
 function stopSpeechListening() {
     clearTimeout(recDelayTimer);
     isListeningWindowOpen = false;
+    phraseSpokenBuffer = "";
     setMicVisualIndicator(false);
     try { if (recEngine) recEngine.abort(); } catch(e) {}
 }
@@ -1262,6 +1272,7 @@ function stopSpeechListening() {
 function startContextualListening(expectedWord, screenWordsList) {
     clearTimeout(recDelayTimer);
     isListeningWindowOpen = false;
+    phraseSpokenBuffer = "";
     setMicVisualIndicator(false);
     currentExpectedWord = expectedWord || "";
 
@@ -1272,7 +1283,7 @@ function startContextualListening(expectedWord, screenWordsList) {
         if (panel) panel.classList.add('hidden');
         return;
     }
-      if (panel) {
+    if (panel) {
         panel.classList.remove('hidden');
         const canvases = panel.querySelectorAll('.spec-canvas');
         const boxes = panel.querySelectorAll('.spec-box');
@@ -1285,8 +1296,7 @@ function startContextualListening(expectedWord, screenWordsList) {
         }
     }
 
-
-    let rawWord = (expectedWord || "").split(/[—–-]/)[0].trim();
+    let rawWord = (typeof extractTargetText === 'function') ? extractTargetText(expectedWord || "") : (expectedWord || "").split(/[—–-]/)[0].trim();
     let isUkrWord = /[а-яіїєґ]/i.test(rawWord);
     let targetLang = isUkrWord ? 'uk-UA' : 'en-GB';
 
@@ -1295,12 +1305,14 @@ function startContextualListening(expectedWord, screenWordsList) {
         try { recEngine.stop(); } catch(e) {}
     }
 
-    let estimatedRefMs = Math.max(280, rawWord.length * 42);
-    windowDurationMs = 1500;
+    let wordsCount = rawWord.split(/\s+/).filter(Boolean).length;
+    let estimatedRefMs = Math.max(280, rawWord.length * 48);
+    windowDurationMs = Math.max(1500, wordsCount * 600);
     buildAndDrawReferenceWave("", estimatedRefMs, -1);
 
     recDelayTimer = setTimeout(function() {
         if (window.isStreamStopped || isWaitingAfterError) return;
+        phraseSpokenBuffer = "";
         isListeningWindowOpen = true;
         setMicVisualIndicator(true);
         const instrEl = document.getElementById('target-instr');
@@ -1524,13 +1536,16 @@ function planDelayedWord(word) {
     }
 }
 
+
+
+
 function handleProcessError(isSkip = false) {
     clearTimeout(pT); isWaitingAfterError = true; isListeningWindowOpen = false;
     if (typeof setMicVisualIndicator === 'function') setMicVisualIndicator(false);
     beep(250, 0.15); setTimeout(function() { beep(200, 0.2); }, 150); 
     if (!isSkip) { stats.err++; }
     
-    let rawTarget = (targetW || "").split(/[—–-]/)[0].trim();
+let rawTarget = extractTargetText(targetW);
     let isUkr = /[а-яіїєґ]/i.test(rawTarget);
     if (!isUkr) {
         setTimeout(function() { 
@@ -1551,7 +1566,8 @@ function sendToVocabularyActive() {
     clearTimeout(pT); isWaitingAfterError = true; isListeningWindowOpen = false; stats.skip++;
     if (typeof setMicVisualIndicator === 'function') setMicVisualIndicator(false);
     
-    let rawTarget = (targetW || "").split(/[—–-]/)[0].trim();
+   let rawTarget = extractTargetText(targetW);
+
     let isUkr = /[а-яіїєґ]/i.test(rawTarget);
     if (!isUkr) {
         setTimeout(function() { 
