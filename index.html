@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-   <title>Андрійкова Читаночка Witty Newf 2028</title>
+   <title>Андрійкова Читаночка Witty Newf 2026_9</title>
 
    
       <style>
@@ -762,7 +762,16 @@ function handleFileSelect(input) {
     for (let i = 0; i < files.length; i++) {
         const file = files[i]; const reader = new FileReader(); const cName = file.name.replace('.txt', '');
         reader.onload = function(e) {
-            const arr = e.target.result.split(/[\n\r]+/).map(w => w.trim()).filter(w => w.length > 0);
+            const rawText = e.target.result.trim();
+            const lines = rawText.split(/[\n\r]+/).map(w => w.trim()).filter(w => w.length > 0);
+            let arr = [];
+            // Якщо весь файл складається з 1-3 рядків, де слова перераховані через кому (старий формат)
+            if (lines.length <= 3 && rawText.includes(',')) {
+                arr = rawText.split(/[,;\n\r]+/).map(w => w.trim()).filter(w => w.length > 0);
+            } else {
+                // Звичайний словник у стовпчик (окремі слова або фрази з комами всередині)
+                arr = lines;
+            }
             if (arr.length) db[cName] = arr;
             loaded++; 
             if (loaded === files.length) { 
@@ -773,6 +782,7 @@ function handleFileSelect(input) {
         reader.readAsText(file, "UTF-8");
     }
 }
+
 
 function deleteDictionary(k) {
     if (confirm("Видалити словник " + k + "?")) { delete db[k]; try{localStorage.setItem('trainer_custom_db', JSON.stringify(db));}catch(e){} buildCategoryUI(); saveS(); }
