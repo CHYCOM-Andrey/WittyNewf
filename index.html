@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-   <title>Андрійкова Читаночка Witty Newf 2026_9</title>
+   <title>Андрійкова Читаночка Witty Newf 2026_12_ОК</title>
 
    
       <style>
@@ -340,11 +340,9 @@
 
 <!-- Проміжний екран-шлюз перед відкриттям результатів -->
 <div id="pre-results-gate" class="hidden">
-    <h2 style="margin: 0 0 15px 0; color: var(--text);">Тренування та тест пам'яті завершено!</h2>
-    <p style="font-size: 16px; margin-bottom: 25px; color: var(--text); opacity: 0.85;">Натисніть кнопку нижче, щоб зафіксувати архів сеансу, зберегти оновлений словник складних слів та відкрити статистику.</p>
-    <button onclick="unlockResultsAndSave()" style="background: var(--box-bg); color: var(--box-text); border: 2px solid var(--border); font-size: 20px; padding: 22px 15px; border-radius: 10px; font-weight: bold; width: 100%; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">📊 Показати результати сеансу та 📥 Зберегти складні слова</button>
+    <h2 style="margin: 0 0 20px 0; color: var(--text);">Тренування та тест пам'яті завершено!</h2>
+    <button onclick="unlockResultsAndSave()" style="background: var(--box-bg); color: var(--box-text); border: 2px solid var(--border); font-size: 20px; padding: 22px 15px; border-radius: 10px; font-weight: bold; width: 100%; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.15);">📊 Показати результати сеансу</button>
 </div>
-
 
 
 
@@ -978,8 +976,23 @@ function startGame() {
 function next(isFirst = false) {
     if (window.isStreamStopped) return;
 
+    let nowPerf = performance.now();
+    // Фіксуємо момент сигналу наступного завдання та прихований відпочинок (tRest) для попереднього кроку
+    if (!isFirst && sessionProtocol.length > 0 && sessionProtocol[sessionProtocol.length - 1].t0) {
+        let prevStep = sessionProtocol[sessionProtocol.length - 1];
+        prevStep.tNext = Math.round(nowPerf - prevStep.t0);
+        let actionStart = prevStep.tVoice || prevStep.tRec;
+        if (actionStart) {
+            prevStep.tRest = Math.max(0, prevStep.tNext - actionStart);
+        }
+    }
+
+
     beep(440, 0.08);
-    isWaitingAfterError = false; 
+    window.currentStepT0 = nowPerf;
+    window.currentStepTVoice = null;
+    isWaitingAfterError = false;
+
  
     if (!isFirst) { totalTasksCounter++; } 
     if (!pool.length) { pool = [...activeSessionWindow].sort(() => Math.random() - 0.5); }
@@ -1088,26 +1101,37 @@ function next(isFirst = false) {
             d.style.lineHeight = "1.1";
         }
 
-        d.onclick = () => { 
+             d.onclick = () => { 
             // При увімкненому мікрофоні («Голос») кліки та дотики до слів блокуються
             if (isVoiceMode || isWaitingAfterError || window.isStreamStopped) return;
-            let reactionTime = Math.round(performance.now() - wordStartTime);
-            sessionProtocol[sessionProtocol.length - 1].time = reactionTime;
+                      let latentTouch = Math.round(performance.now() - window.currentStepT0);
+            sessionProtocol[sessionProtocol.length - 1].time = latentTouch;
             if(o.ok) { 
+                sessionProtocol[sessionProtocol.length - 1].tRec = latentTouch;
                 sessionProtocol[sessionProtocol.length - 1].result = "Успіх";
- 
                 handleSuccessWord(); 
-            } else { 
+            }
+
+             else { 
                 stats.choiceErr++;
                 sessionProtocol[sessionProtocol.length - 1].result = "Помилка вибору"; 
                 handleProcessError(false); 
             } 
         };
         cont.appendChild(d);
+
+
     });
     const sT = parseInt(document.getElementById('sTime').value);
     document.getElementById('timer-runner').style.left = "0%"; wordStartTime = performance.now(); runTimer(sT, sT); 
     startContextualListening(targetW, displaySet.map(x => x.w));
+    sessionProtocol[sessionProtocol.length - 1].t0 = window.currentStepT0;
+    requestAnimationFrame(function() {
+        if (sessionProtocol.length > 0 && sessionProtocol[sessionProtocol.length - 1].t0 === window.currentStepT0) {
+            sessionProtocol[sessionProtocol.length - 1].tDom = Math.round(performance.now() - window.currentStepT0);
+        }
+    });
+
 }
 
 // === ЧИСТИЙ МОДУЛЬ СЛУХАННЯ LBA75 (ПАУЗИ, БУФЕР ФРАЗ, ЗЕЛЕНА ІНДИКАЦІЯ) ===
@@ -1194,6 +1218,10 @@ function initSpeechListening() {
             for (let r = lastProcessedResultIndex; r < event.results.length; r++) {
                 let altText = normalizeBilingualText(event.results[r][0].transcript);
                 if (!altText) continue;
+                if (isListeningWindowOpen && !window.isStreamStopped && !isWaitingAfterError && window.currentStepTVoice === null) {
+                    window.currentStepTVoice = Math.round(performance.now() - window.currentStepT0);
+                }
+
                 if (event.results[r].isFinal) {
                     if (isListeningWindowOpen && !window.isStreamStopped && !isWaitingAfterError) {
                         phraseSpokenBuffer = (phraseSpokenBuffer + " " + altText).trim();
@@ -1238,15 +1266,15 @@ function initSpeechListening() {
                 isListeningWindowOpen = false;
                 phraseSpokenBuffer = "";
                 setMicVisualIndicator(false);
-                let reactionTime = Math.round(performance.now() - wordStartTime);
-                sessionProtocol[sessionProtocol.length - 1].time = reactionTime;
+                let recNow = Math.round(performance.now() - window.currentStepT0);
+                let latentTime = (window.currentStepTVoice !== null && window.currentStepTVoice > 0) ? window.currentStepTVoice : recNow;
+                sessionProtocol[sessionProtocol.length - 1].tVoice = latentTime;
+                sessionProtocol[sessionProtocol.length - 1].tRec = recNow;
+                sessionProtocol[sessionProtocol.length - 1].time = latentTime;
                 sessionProtocol[sessionProtocol.length - 1].result = "Успіх (Голос)";
                 handleSuccessWord();
             }
         };
-
-
-
 
         recEngine.onerror = function(e) {
             const sp = document.querySelector('#spectrum-panel .spec-title');
@@ -1258,7 +1286,11 @@ function initSpeechListening() {
         recEngine.onend = function() {
             lastProcessedResultIndex = 0;
             if (!window.isStreamStopped) {
-                try { recEngine.start(); } catch(e) {}
+                setTimeout(function() {
+                    if (!window.isStreamStopped) {
+                        try { recEngine.start(); } catch(e) {}
+                    }
+                }, 120);
             }
         };
     } else {
@@ -1862,8 +1894,12 @@ function exportDictionary() {
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     let safeCatName = targetCat.replace(/[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9_-]/g, '_');
-    link.download = currentUser.toLowerCase() + "_skladni_" + safeCatName + ".txt";
-    link.click();
+
+    let dateStamp = new Date().toISOString().slice(0, 10);
+    link.download = currentUser.toLowerCase() + "_skladni_" + safeCatName + "_" + dateStamp + ".txt";
+
+
+  
 }
 
 function importEditedDictionary(input) {
@@ -1999,8 +2035,15 @@ function unlockResultsAndSave() {
     try {
         saveUserFolder();
         saveRollingDifficultBackup();
-        exportDictionary();
-        exportArchiveCSV(true); // Автоматичний експорт оновленого CSV учня
+
+        let history = [];
+        try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) {}
+        
+        // Автоматичне вивантаження файлів на диск — кожен 20-й сеанс
+        if (history.length > 0 && history.length % 20 === 0) {
+            exportDictionary();
+            exportArchiveCSV(true);
+        }
     } catch(e) {}
 }
 
@@ -2104,7 +2147,10 @@ function exportArchiveCSV(isAuto = false) {
     let a = document.createElement("a");
     a.href = url;
     let safeUser = currentUser.replace(/[^a-zA-Zа-яА-ЯіІїЇєЄґҐ0-9_-]/g, '_');
-    a.download = "WittyNewf_" + safeUser + "_Stat.csv";
+  
+    let dateStamp = new Date().toISOString().slice(0, 10);
+    a.download = "WittyNewf_" + safeUser + "_Stat_" + dateStamp + ".csv";
+
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -2325,8 +2371,13 @@ function endAll() {
             protoHTML += '<tr>' +
                 '<td style="padding:4px; border-bottom:1px solid var(--border);">' + p.step + '</td>' +
                 '<td style="padding:4px; border-bottom:1px solid var(--border);">' + shortSource + '</td>' +
-                '<td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:left;"><b>' + (p.target || "") + '</b></td>' +
-                '<td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:left; opacity:0.85;">' + (p.bgWords || "") + '</td>' +
+              
+                            '<td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:left;"><b>' + (p.target || "") + '</b>' +
+                    (p.t0 ? '<div style="font-size:11px; opacity:0.75; margin-top:2px; font-family:monospace;">⏱️ Екр:' + (p.tDom ?? '-') + ' | Поч:' + (p.tVoice ?? '-') + ' | Розп:' + (p.tRec ?? '-') + ' | Відп:' + (p.tRest ?? '-') + ' | Наст:' + (p.tNext ?? '-') + ' мс</div>' : '') +
+                '</td>' +
+
+
+  '<td style="padding:4px 6px; border-bottom:1px solid var(--border); text-align:left; opacity:0.85;">' + (p.bgWords || "") + '</td>' +
                 '<td style="padding:4px; border-bottom:1px solid var(--border); font-weight:900; font-size:15px; color:' + resColor + ';">' + resMark + '</td>' +
                 '<td style="padding:4px; border-bottom:1px solid var(--border);"><b>' + (p.time || 0) + '</b></td>' +
             '</tr>';
@@ -2384,41 +2435,6 @@ function endAll() {
 
 
 
-function exportArchiveCSV() {
-    let history = [];
-    try { history = JSON.parse(localStorage.getItem('chicom_history_' + currentUser) || "[]"); } catch(e) { history = []; }
-    if (!history.length) return alert("Архів порожній!");
-
-    let csvRows = [];
-    csvRows.push(["Дата", "Час", "Словник", "Режим (г/д)", "Рядки", "Рівень", "Всього", "Успіх", "МС успіх", "Похибки", "% Похибок", "Помилки вибору", "% Вибору", "Фокус Наявні Успіх", "Фокус Наявні МС", "Фокус Наявні Помилка", "Фокус Наявні Не пам'ятаю", "Фокус Відсутні Успіх", "Фокус Відсутні МС", "Фокус Відсутні Помилка", "Фокус Відсутні Не пам'ятаю", "Периферія Наявні Успіх", "Периферія Наявні МС", "Периферія Наявні Помилка", "Периферія Наявні Не пам'ятаю", "Периферія Відсутні Успіх", "Периферія Відсутні МС", "Периферія Відсутні Помилка", "Периферія Відсутні Не пам'ятаю"].join(";"));
-
-    history.forEach(function(h) {
-        let f = h.f || { pOk:0, pOkT:0, pErr:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aSkip:0 };
-        let p = h.p || { pOk:0, pOkT:0, pErr:0, pSkip:0, aOk:0, aOkT:0, aErr:0, aSkip:0 };
-        let hPoh = (h.poh !== undefined) ? h.poh : ((h.err || 0) + (h.skip || 0));
-        let hPohPct = h.pohPct || "0.0%";
-        let hCh = h.chErr || 0;
-        let hChPct = h.chPct || "0.0%";
-
-        csvRows.push([
-            h.d, h.t, '"' + (h.cat || "").replace(/"/g, '""') + '"', h.mode || "-", h.rows, h.strict || "80%",
-            h.total, h.ok, h.okT || 0, hPoh, hPohPct, hCh, hChPct,
-            f.pOk, f.pOkT, f.pErr, f.pSkip, f.aOk, f.aOkT, f.aErr, f.aSkip,
-            p.pOk, p.pOkT, p.pErr, p.pSkip, p.aOk, p.aOkT, p.aErr, p.aSkip
-        ].join(";"));
-    });
-
-    let csvContent = "\uFEFF" + csvRows.join("\n");
-    let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    let url = URL.createObjectURL(blob);
-    let a = document.createElement("a");
-    a.href = url;
-    a.download = "WittyNewf_Archive_" + currentUser + "_" + new Date().toISOString().slice(0,10) + ".csv";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-}
 
 
 function exitProgram() {
